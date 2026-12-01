@@ -1,0 +1,99 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use MarkSakhatskyi\PromoWidget\Block\Widget;
+
+/** @var Widget $block */
+/** @var Escaper $escaper */
+
+$heading = $block->setting('offer/heading');
+$title = $block->setting('offer/title');
+$description = $block->setting('offer/description');
+$image = $block->getOfferImage();
+$coupon = $block->setting('offer/coupon');
+$ctaLabel = $block->setting('offer/cta_label');
+$ctaUrl = $ctaLabel !== '' ? $block->getCallToActionUrl() : '';
+$newsletter = $block->getNewsletterHtml();
+$hasOffer = $title !== '' || $description !== '' || $image !== '' || $coupon !== '' || $ctaUrl !== '';
+
+if (!$hasOffer && $newsletter === '') {
+    return;
+}
+?>
+<link rel="stylesheet" href="<?= $escaper->escapeUrl($block->getViewFileUrl(
+    'MarkSakhatskyi_PromoWidget::css/widget.css'
+)) ?>">
+<div class="promo-widget"
+     data-promo-widget
+     data-accent="<?= $escaper->escapeHtmlAttr($block->setting('general/accent')) ?>"
+     data-store-id="<?= $escaper->escapeHtmlAttr((string) $block->getStoreId()) ?>"
+     data-auto-open="<?= $escaper->escapeHtmlAttr($block->setting('general/auto_open')) ?>"
+     data-delay="<?= $escaper->escapeHtmlAttr($block->setting('general/delay')) ?>"
+     data-repeat-days="<?= $escaper->escapeHtmlAttr($block->setting('general/repeat_days')) ?>"
+     hidden>
+    <button class="promo-widget__launcher"
+            type="button"
+            data-promo-launcher
+            aria-controls="promo-widget-panel"
+            aria-expanded="false">
+        <?= $escaper->escapeHtml($block->setting('general/launcher_label') ?: __('Special Offers')) ?>
+    </button>
+    <section id="promo-widget-panel"
+             class="promo-widget__panel"
+             data-promo-panel
+             role="dialog"
+             aria-labelledby="promo-widget-title"
+             tabindex="-1"
+             hidden>
+        <header class="promo-widget__header">
+            <h2 id="promo-widget-title"><?= $escaper->escapeHtml($heading ?: __('Special Offers')) ?></h2>
+            <button type="button"
+                    class="promo-widget__close"
+                    data-promo-close
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Close special offers')) ?>">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </header>
+        <div class="promo-widget__body">
+            <?php if ($hasOffer): ?>
+                <article class="promo-widget__offer">
+                    <?php if ($image !== ''): ?>
+                        <img src="<?= $escaper->escapeUrl($image) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr($block->setting('offer/image_alt')) ?>"
+                             loading="lazy" decoding="async">
+                    <?php endif; ?>
+                    <?php if ($title !== ''): ?>
+                        <h3><?= $escaper->escapeHtml($title) ?></h3>
+                    <?php endif; ?>
+                    <?php if ($description !== ''): ?>
+                        <p><?= nl2br($escaper->escapeHtml($description)) ?></p>
+                    <?php endif; ?>
+                    <?php if ($coupon !== ''): ?>
+                        <p class="promo-widget__coupon">
+                            <?= $escaper->escapeHtml(__('Coupon code')) ?>
+                            <strong><?= $escaper->escapeHtml($coupon) ?></strong>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ($ctaUrl !== ''): ?>
+                        <a class="promo-widget__action" href="<?= $escaper->escapeUrl($ctaUrl) ?>">
+                            <?= $escaper->escapeHtml($ctaLabel) ?>
+                        </a>
+                    <?php endif; ?>
+                </article>
+            <?php endif; ?>
+            <?php if ($newsletter !== ''): ?>
+                <section class="promo-widget__newsletter" aria-labelledby="promo-widget-newsletter-title">
+                    <h3 id="promo-widget-newsletter-title">
+                        <?= $escaper->escapeHtml($block->setting('newsletter/heading') ?: __('Subscribe to our newsletter')) ?>
+                    </h3>
+                    <?php if ($block->setting('newsletter/description') !== ''): ?>
+                        <p><?= nl2br($escaper->escapeHtml($block->setting('newsletter/description'))) ?></p>
+                    <?php endif; ?>
+                    <?= /* @noEscape */ $newsletter ?>
+                </section>
+            <?php endif; ?>
+        </div>
+    </section>
+</div>
+<script defer src="<?= $escaper->escapeUrl($block->getViewFileUrl('MarkSakhatskyi_PromoWidget::js/widget.js')) ?>"></script>

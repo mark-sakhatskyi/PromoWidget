@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\ReCaptcha;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use Magento\Newsletter\Block\Subscribe;
+use MarkSakhatskyi\PromoWidget\ViewModel\NewsletterCaptcha;
+
+/** @var Subscribe $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var SecureHtmlRenderer $secureRenderer */
+
+$captchaInput = '';
+$captchaValidation = '';
+$captchaNotice = '';
+if ($viewModels->require(NewsletterCaptcha::class)->isEnabled()) {
+    $captcha = $viewModels->require(ReCaptcha::class);
+    $formType = ReCaptcha::RECAPTCHA_FORM_ID_NEWSLETTER;
+    $instanceId = 'promo-widget-newsletter-captcha';
+    $captchaInput = $captcha->getInputHtml($formType, $instanceId);
+    $captchaValidation = $captcha->getValidationJsHtml($formType, $instanceId);
+    $captchaNotice = $captcha->getLegalNoticeHtml($formType);
+}
+?>
+<form id="promo-widget-newsletter" class="promo-widget__form"
+      action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>" method="post">
+    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+    <label for="promo-widget-email"><?= $escaper->escapeHtml(__('Email address')) ?></label>
+    <input id="promo-widget-email" name="email" type="email" autocomplete="email" required>
+    <?= /* @noEscape */ $captchaInput ?>
+    <button class="promo-widget__action" type="submit"><?= $escaper->escapeHtml(__('Subscribe')) ?></button>
+</form>
+<?= /* @noEscape */ $captchaNotice ?>
+<?php if ($captchaValidation !== ''): ?>
+    <?php ob_start(); ?>
+    (() => {
+        const form = document.getElementById('promo-widget-newsletter');
+        let submitted = false;
+        const state = {
+            errors: 0,
+            hasCaptchaToken: 0,
+            submitForm() {
+                if (!submitted) {
+                    submitted = true;
+                    form.submit();
+                }
+            }
+        };
+
+        function validate($form) {
+            <?= /* @noEscape */ $captchaValidation ?>
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            state.errors = 0;
+            validate.call(state, form);
+            if (state.errors === 0) {
+                state.submitForm();
+            }
+        });
+    })();
+    <?php $script = (string) ob_get_clean(); ?>
+    <?php if (isset($hyvaCsp)): ?>
+        <script><?= /* @noEscape */ $script ?></script>
+        <?php $hyvaCsp->registerInlineScript(); ?>
+    <?php else: ?>
+        <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>
+    <?php endif; ?>
+<?php endif; ?>

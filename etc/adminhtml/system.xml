@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="promo_widget" translate="label" sortOrder="950" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Promo Widget</label>
+            <tab>general</tab>
+            <resource>MarkSakhatskyi_PromoWidget::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Display</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Promo Widget</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="pages" translate="label comment" type="multiselect" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Display On</label>
+                    <comment>Leave empty to show the widget on no pages.</comment>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\Pages</source_model>
+                    <can_be_empty>1</can_be_empty>
+                </field>
+                <field id="launcher_label" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Launcher Label</label>
+                </field>
+                <field id="auto_open" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Open Automatically</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="delay" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Auto-open Delay in Seconds</label>
+                    <validate>validate-digits</validate>
+                    <depends><field id="auto_open">1</field></depends>
+                </field>
+                <field id="repeat_days" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Days Between Automatic Opens</label>
+                    <comment>Use 0 to open automatically once per browser tab session.</comment>
+                    <validate>validate-digits</validate>
+                    <depends><field id="auto_open">1</field></depends>
+                </field>
+                <field id="accent" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Accent Color</label>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\Accent</source_model>
+                </field>
+            </group>
+            <group id="offer" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Welcome and Offer</label>
+                <field id="heading" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Panel Heading</label>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Offer Title</label>
+                </field>
+                <field id="description" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Offer Description</label>
+                </field>
+                <field id="image" translate="label" type="image" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Offer Image</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Image</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="1">promo_widget</upload_dir>
+                    <base_url type="media" scope_info="1">promo_widget</base_url>
+                </field>
+                <field id="image_alt" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Offer Image Alt Text</label>
+                </field>
+                <field id="coupon" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Coupon Code</label>
+                    <comment>Enter an existing cart price rule coupon to display.</comment>
+                </field>
+                <field id="cta_label" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Call-to-action Label</label>
+                </field>
+                <field id="cta_url" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Call-to-action URL</label>
+                    <comment>Enter a store-relative path or a complete HTTP(S) URL.</comment>
+                </field>
+            </group>
+            <group id="newsletter" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Newsletter</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Newsletter Form</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="heading" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Newsletter Heading</label>
+                </field>
+                <field id="description" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Newsletter Description</label>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

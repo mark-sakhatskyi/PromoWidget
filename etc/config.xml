@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <promo_widget>
+            <general>
+                <enabled>0</enabled>
+                <pages>cms_index_index,cms_page_view,catalog_category_view,catalog_product_view</pages>
+                <auto_open>0</auto_open>
+                <delay>5</delay>
+                <repeat_days>7</repeat_days>
+                <accent>ink</accent>
+            </general>
+            <newsletter>
+                <enabled>1</enabled>
+            </newsletter>
+        </promo_widget>
+    </default>
+</config>
