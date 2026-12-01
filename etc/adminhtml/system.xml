@@ -71,8 +71,9 @@
                     <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
                     <attribute type="placeholder">Discover the products our customers come back for.</attribute>
                 </field>
-                <field id="image" translate="label" type="image" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="image" translate="label comment" type="image" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Offer Image</label>
+                    <comment>Recommended image size: 700 × 384 px (width × height). Keep the main subject near the centre, as the image may be cropped to fit the panel.</comment>
                     <backend_model>Magento\Config\Model\Config\Backend\Image</backend_model>
                     <upload_dir config="system/filesystem/media" scope_info="1">promo_widget</upload_dir>
                     <base_url type="media" scope_info="1">promo_widget</base_url>
