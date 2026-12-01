@@ -11,11 +11,12 @@ $heading = $block->setting('offer/heading');
 $title = $block->setting('offer/title');
 $description = $block->setting('offer/description');
 $image = $block->getOfferImage();
-$coupon = $block->setting('offer/coupon');
-$ctaLabel = $block->setting('offer/cta_label');
-$ctaUrl = $ctaLabel !== '' ? $block->getCallToActionUrl() : '';
+$ctaLabel = $block->setting('offer/cta_label') ?: __('View bestsellers');
+$ctaUrl = $block->getCallToActionUrl();
+$imageAlt = $block->setting('offer/image_alt');
+$newsletterDescription = $block->setting('newsletter/description');
 $newsletter = $block->getNewsletterHtml();
-$hasOffer = $title !== '' || $description !== '' || $image !== '' || $coupon !== '' || $ctaUrl !== '';
+$hasOffer = $title !== '' || $description !== '' || $image !== '' || $ctaUrl !== '';
 
 if (!$hasOffer && $newsletter === '') {
     return;
@@ -27,17 +28,18 @@ if (!$hasOffer && $newsletter === '') {
 <div class="promo-widget"
      data-promo-widget
      data-accent="<?= $escaper->escapeHtmlAttr($block->setting('general/accent')) ?>"
+     data-button-color="<?= $escaper->escapeHtmlAttr($block->getButtonColor()) ?>"
      data-store-id="<?= $escaper->escapeHtmlAttr((string) $block->getStoreId()) ?>"
      data-auto-open="<?= $escaper->escapeHtmlAttr($block->setting('general/auto_open')) ?>"
      data-delay="<?= $escaper->escapeHtmlAttr($block->setting('general/delay')) ?>"
-     data-repeat-days="<?= $escaper->escapeHtmlAttr($block->setting('general/repeat_days')) ?>"
+     data-repeat-minutes="<?= $escaper->escapeHtmlAttr((string) $block->getRepeatMinutes()) ?>"
      hidden>
     <button class="promo-widget__launcher"
             type="button"
             data-promo-launcher
             aria-controls="promo-widget-panel"
             aria-expanded="false">
-        <?= $escaper->escapeHtml($block->setting('general/launcher_label') ?: __('Special Offers')) ?>
+        <?= $escaper->escapeHtml($block->setting('general/launcher_label') ?: __('Bestsellers')) ?>
     </button>
     <section id="promo-widget-panel"
              class="promo-widget__panel"
@@ -47,11 +49,11 @@ if (!$hasOffer && $newsletter === '') {
              tabindex="-1"
              hidden>
         <header class="promo-widget__header">
-            <h2 id="promo-widget-title"><?= $escaper->escapeHtml($heading ?: __('Special Offers')) ?></h2>
+            <h2 id="promo-widget-title"><?= $escaper->escapeHtml($heading ?: __('Customer favourites')) ?></h2>
             <button type="button"
                     class="promo-widget__close"
                     data-promo-close
-                    aria-label="<?= $escaper->escapeHtmlAttr(__('Close special offers')) ?>">
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Close bestsellers panel')) ?>">
                 <span aria-hidden="true">&times;</span>
             </button>
         </header>
@@ -59,22 +61,21 @@ if (!$hasOffer && $newsletter === '') {
             <?php if ($hasOffer): ?>
                 <article class="promo-widget__offer">
                     <?php if ($image !== ''): ?>
+                        <?php if ($ctaUrl !== ''): ?>
+                            <a href="<?= $escaper->escapeUrl($ctaUrl) ?>"
+                               aria-label="<?= $escaper->escapeHtmlAttr($ctaLabel) ?>">
+                        <?php endif; ?>
                         <img src="<?= $escaper->escapeUrl($image) ?>"
-                             alt="<?= $escaper->escapeHtmlAttr($block->setting('offer/image_alt')) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr($imageAlt) ?>"
                              loading="lazy" decoding="async">
+                        <?php if ($ctaUrl !== ''): ?>
+                            </a>
+                        <?php endif; ?>
                     <?php endif; ?>
-                    <?php if ($title !== ''): ?>
-                        <h3><?= $escaper->escapeHtml($title) ?></h3>
-                    <?php endif; ?>
-                    <?php if ($description !== ''): ?>
-                        <p><?= nl2br($escaper->escapeHtml($description)) ?></p>
-                    <?php endif; ?>
-                    <?php if ($coupon !== ''): ?>
-                        <p class="promo-widget__coupon">
-                            <?= $escaper->escapeHtml(__('Coupon code')) ?>
-                            <strong><?= $escaper->escapeHtml($coupon) ?></strong>
-                        </p>
-                    <?php endif; ?>
+                    <h3><?= $escaper->escapeHtml($title ?: __('Shop our bestsellers')) ?></h3>
+                    <p><?= nl2br($escaper->escapeHtml(
+                        $description ?: __('Discover the products our customers come back for.')
+                    )) ?></p>
                     <?php if ($ctaUrl !== ''): ?>
                         <a class="promo-widget__action" href="<?= $escaper->escapeUrl($ctaUrl) ?>">
                             <?= $escaper->escapeHtml($ctaLabel) ?>
@@ -85,11 +86,11 @@ if (!$hasOffer && $newsletter === '') {
             <?php if ($newsletter !== ''): ?>
                 <section class="promo-widget__newsletter" aria-labelledby="promo-widget-newsletter-title">
                     <h3 id="promo-widget-newsletter-title">
-                        <?= $escaper->escapeHtml($block->setting('newsletter/heading') ?: __('Subscribe to our newsletter')) ?>
+                        <?= $escaper->escapeHtml($block->setting('newsletter/heading') ?: __('Get the latest updates')) ?>
                     </h3>
-                    <?php if ($block->setting('newsletter/description') !== ''): ?>
-                        <p><?= nl2br($escaper->escapeHtml($block->setting('newsletter/description'))) ?></p>
-                    <?php endif; ?>
+                    <p><?= nl2br($escaper->escapeHtml(
+                        $newsletterDescription ?: __('Get new arrivals and customer favourites in your inbox.')
+                    )) ?></p>
                     <?= /* @noEscape */ $newsletter ?>
                 </section>
             <?php endif; ?>

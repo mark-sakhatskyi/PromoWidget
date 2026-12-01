@@ -1,6 +1,6 @@
 # Promo Widget for Hyvä
 
-Promo Widget adds a floating launcher and a promotional panel to Hyvä storefronts. Configure the offer, optional image, call to action, coupon text, and newsletter signup separately per store view.
+Promo Widget adds a floating launcher and a promotional panel to Hyvä storefronts. Configure the offer, optional linked image, call to action, and newsletter signup separately per store view.
 
 ## Install with Composer
 
@@ -16,12 +16,21 @@ bin/magento cache:clean
 
 In production mode, run your regular DI compilation and static-content deployment for the storefront locales. The widget ships its own CSS and JavaScript, so it requires no Tailwind rebuild.
 
+## Update an existing installation
+
+```bash
+composer update mark-sakhatskyi/promo-widget
+bin/magento cache:clean
+```
+
+In production mode, rebuild DI and deploy updated static assets as part of the normal deployment.
+
 ## Configure
 
 In the Magento Admin, open **Stores → Configuration → General → Promo Widget**. Select a store view if needed, then enable the widget.
 
-- **Display** controls page types, the launcher label, accent color and optional automatic opening. The interval is per store view and browser. Use zero days to open automatically once per tab session.
-- **Welcome and Offer** controls the panel heading, offer text, image, coupon and link. Create the coupon in Magento Cart Price Rules before adding its code here.
+- **Display** controls page types, the launcher label, panel accent and button color. Enter the button color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
+- **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link.
 - **Newsletter** controls whether to show the form and the copy next to it. The Magento newsletter feature also needs to be enabled in **Stores → Configuration → Customers → Newsletter**.
 
 The signup posts to Magento's native newsletter controller. Subscriber records, guest restrictions, confirmation emails and feedback after the redirect follow the store's Magento settings. The form uses the Hyvä newsletter reCAPTCHA integration when configured. The newsletter is rendered as a child block so a theme can override its template or supply a different integration later.

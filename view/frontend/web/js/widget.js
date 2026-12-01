@@ -1,11 +1,20 @@
 (() => {
-    const millisecondsPerDay = 86400000;
+    const millisecondsPerMinute = 60000;
+
+    function getButtonTextColor(color) {
+        const [red, green, blue] = [1, 3, 5].map((offset) => {
+            const component = parseInt(color.slice(offset, offset + 2), 16) / 255;
+            return component <= 0.04045 ? component / 12.92 : ((component + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        return luminance > 0.179 ? '#000' : '#fff';
+    }
 
     document.querySelectorAll('[data-promo-widget]').forEach((widget) => {
         const launcher = widget.querySelector('[data-promo-launcher]');
         const panel = widget.querySelector('[data-promo-panel]');
         const closeButton = panel.querySelector('[data-promo-close]');
-        const repeatDays = Math.max(0, Number(widget.dataset.repeatDays) || 0);
+        const repeatMinutes = Math.max(0, Number(widget.dataset.repeatMinutes) || 0);
         const delay = Math.min(2147483647, Math.max(0, Number(widget.dataset.delay) || 0) * 1000);
         const storageKey = 'promo-widget:last-open:' + widget.dataset.storeId;
         let timer;
@@ -16,7 +25,7 @@
             launcher.setAttribute('aria-expanded', 'true');
 
             try {
-                const storage = repeatDays === 0 ? window.sessionStorage : window.localStorage;
+                const storage = repeatMinutes === 0 ? window.sessionStorage : window.localStorage;
                 storage.setItem(storageKey, String(Date.now()));
             } catch {
                 // The launcher still works when the browser blocks storage.
@@ -51,20 +60,28 @@
                 closePanel();
             }
         });
+        const color = widget.dataset.buttonColor;
+        if (/^#[0-9a-f]{6}$/i.test(color)) {
+            widget.style.setProperty('--promo-widget-button-color', color);
+            widget.style.setProperty('--promo-widget-button-text', getButtonTextColor(color));
+        }
+
         widget.hidden = false;
 
         if (widget.dataset.autoOpen === '1') {
-            try {
-                const storage = repeatDays === 0 ? window.sessionStorage : window.localStorage;
-                const lastOpened = Number(storage.getItem(storageKey));
-                const shouldOpen = !lastOpened || (repeatDays > 0 && Date.now() - lastOpened >= repeatDays * millisecondsPerDay);
+            timer = window.setTimeout(() => {
+                try {
+                    const storage = repeatMinutes === 0 ? window.sessionStorage : window.localStorage;
+                    const lastOpened = Number(storage.getItem(storageKey));
+                    const interval = repeatMinutes * millisecondsPerMinute;
 
-                if (shouldOpen) {
-                    timer = window.setTimeout(() => openPanel(false), delay);
+                    if (!lastOpened || (interval > 0 && Date.now() - lastOpened >= interval)) {
+                        openPanel(false);
+                    }
+                } catch {
+                    // Without storage, honor the frequency setting by leaving automatic opening off.
                 }
-            } catch {
-                // Without storage, honor the frequency setting by leaving automatic opening off.
-            }
+            }, delay);
         }
     });
 })();

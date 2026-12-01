@@ -29,7 +29,8 @@ if ($viewModels->require(NewsletterCaptcha::class)->isEnabled()) {
       action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>" method="post">
     <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
     <label for="promo-widget-email"><?= $escaper->escapeHtml(__('Email address')) ?></label>
-    <input id="promo-widget-email" name="email" type="email" autocomplete="email" required>
+    <input id="promo-widget-email" name="email" type="email" autocomplete="email"
+           placeholder="<?= $escaper->escapeHtmlAttr(__('Enter your email address')) ?>" required>
     <?= /* @noEscape */ $captchaInput ?>
     <button class="promo-widget__action" type="submit"><?= $escaper->escapeHtml(__('Subscribe')) ?></button>
 </form>

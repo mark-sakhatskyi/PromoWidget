@@ -20,6 +20,8 @@
                 </field>
                 <field id="launcher_label" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Launcher Label</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Bestsellers</attribute>
                 </field>
                 <field id="auto_open" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Open Automatically</label>
@@ -27,12 +29,16 @@
                 </field>
                 <field id="delay" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Auto-open Delay in Seconds</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">5</attribute>
                     <validate>validate-digits</validate>
                     <depends><field id="auto_open">1</field></depends>
                 </field>
-                <field id="repeat_days" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Days Between Automatic Opens</label>
-                    <comment>Use 0 to open automatically once per browser tab session.</comment>
+                <field id="repeat_minutes" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Minutes Between Automatic Opens</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">15</attribute>
+                    <comment>Use 0 for once per browser tab session. An empty field uses the previous interval when available, or 15 minutes.</comment>
                     <validate>validate-digits</validate>
                     <depends><field id="auto_open">1</field></depends>
                 </field>
@@ -40,17 +46,30 @@
                     <label>Accent Color</label>
                     <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\Accent</source_model>
                 </field>
+                <field id="button_color" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Color</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">#214E3D</attribute>
+                    <comment>Enter a six-digit hex color. The panel header keeps its current color.</comment>
+                    <backend_model>MarkSakhatskyi\PromoWidget\Model\Config\Backend\ButtonColor</backend_model>
+                </field>
             </group>
             <group id="offer" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Welcome and Offer</label>
                 <field id="heading" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Panel Heading</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Customer favourites</attribute>
                 </field>
                 <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Offer Title</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Shop our bestsellers</attribute>
                 </field>
-                <field id="description" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Offer Description</label>
+                <field id="description" translate="label" type="MarkSakhatskyi\PromoWidget\Block\Adminhtml\Form\Element\Textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text Below Offer Image</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Discover the products our customers come back for.</attribute>
                 </field>
                 <field id="image" translate="label" type="image" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Offer Image</label>
@@ -60,17 +79,19 @@
                 </field>
                 <field id="image_alt" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Offer Image Alt Text</label>
-                </field>
-                <field id="coupon" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Coupon Code</label>
-                    <comment>Enter an existing cart price rule coupon to display.</comment>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">A selection of our bestsellers</attribute>
                 </field>
                 <field id="cta_label" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Call-to-action Label</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">View bestsellers</attribute>
                 </field>
                 <field id="cta_url" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Call-to-action URL</label>
-                    <comment>Enter a store-relative path or a complete HTTP(S) URL.</comment>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">/bestsellers</attribute>
+                    <comment>Enter a store-relative path or HTTP(S) URL. The offer image also links to this URL.</comment>
                 </field>
             </group>
             <group id="newsletter" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
@@ -81,9 +102,13 @@
                 </field>
                 <field id="heading" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Newsletter Heading</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Get the latest updates</attribute>
                 </field>
-                <field id="description" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="description" translate="label" type="MarkSakhatskyi\PromoWidget\Block\Adminhtml\Form\Element\Textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Newsletter Description</label>
+                    <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
+                    <attribute type="placeholder">Get new arrivals and customer favourites in your inbox.</attribute>
                 </field>
             </group>
         </section>

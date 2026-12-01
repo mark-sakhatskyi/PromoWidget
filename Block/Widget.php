@@ -7,6 +7,7 @@ use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Template;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
+use MarkSakhatskyi\PromoWidget\Model\Config\Backend\ButtonColor;
 
 class Widget extends Template
 {
@@ -28,6 +29,25 @@ class Widget extends Template
     public function getStoreId(): int
     {
         return (int) $this->storeManager->getStore()->getId();
+    }
+
+    public function getRepeatMinutes(): int
+    {
+        $minutes = $this->setting('general/repeat_minutes');
+        if (ctype_digit($minutes)) {
+            return (int) $minutes;
+        }
+
+        $days = $this->setting('general/repeat_days');
+
+        return ctype_digit($days) ? min((int) $days, intdiv(PHP_INT_MAX, 1440)) * 1440 : 15;
+    }
+
+    public function getButtonColor(): string
+    {
+        $color = $this->setting('general/button_color');
+
+        return preg_match(ButtonColor::PATTERN, $color) ? $color : '';
     }
 
     public function getOfferImage(): string
