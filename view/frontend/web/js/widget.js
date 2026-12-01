@@ -68,7 +68,10 @@
 
         widget.hidden = false;
 
-        if (widget.dataset.autoOpen === '1') {
+        if (widget.dataset.openOnInit === '1') {
+            delete widget.dataset.openOnInit;
+            openPanel(true);
+        } else if (widget.dataset.autoOpen === '1') {
             timer = window.setTimeout(() => {
                 try {
                     const storage = repeatMinutes === 0 ? window.sessionStorage : window.localStorage;

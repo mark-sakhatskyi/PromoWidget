@@ -2,10 +2,12 @@
 declare(strict_types=1);
 
 use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use MarkSakhatskyi\PromoWidget\Block\Widget;
 
 /** @var Widget $block */
 /** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
 
 $heading = $block->setting('offer/heading');
 $title = $block->setting('offer/title');
@@ -27,6 +29,7 @@ if (!$hasOffer && $newsletter === '') {
 )) ?>">
 <div class="promo-widget"
      data-promo-widget
+     data-widget-script="<?= $escaper->escapeUrl($block->getViewFileUrl('MarkSakhatskyi_PromoWidget::js/widget.js')) ?>"
      data-accent="<?= $escaper->escapeHtmlAttr($block->setting('general/accent')) ?>"
      data-button-color="<?= $escaper->escapeHtmlAttr($block->getButtonColor()) ?>"
      data-store-id="<?= $escaper->escapeHtmlAttr((string) $block->getStoreId()) ?>"
@@ -97,4 +100,49 @@ if (!$hasOffer && $newsletter === '') {
         </div>
     </section>
 </div>
-<script defer src="<?= $escaper->escapeUrl($block->getViewFileUrl('MarkSakhatskyi_PromoWidget::js/widget.js')) ?>"></script>
+<?php $loader = <<<'JS'
+(() => {
+    const widget = document.querySelector('[data-promo-widget]');
+    const launcher = widget.querySelector('[data-promo-launcher]');
+    const interactions = ['touchstart', 'mouseover', 'wheel', 'scroll', 'keydown'];
+    let scriptRequested = false;
+
+    function loadWidget() {
+        if (scriptRequested) {
+            return;
+        }
+
+        scriptRequested = true;
+        window.removeEventListener('init-external-scripts', loadWidget);
+        interactions.forEach(type => window.removeEventListener(type, loadWidget));
+
+        const script = document.createElement('script');
+        script.src = widget.dataset.widgetScript;
+        script.addEventListener('load', () => {
+            launcher.removeEventListener('click', openAfterLoad);
+        }, {once: true});
+        script.addEventListener('error', () => {
+            scriptRequested = false;
+            script.remove();
+        }, {once: true});
+        document.head.appendChild(script);
+    }
+
+    function openAfterLoad() {
+        widget.dataset.openOnInit = '1';
+        loadWidget();
+    }
+
+    window.addEventListener('init-external-scripts', loadWidget, {once: true, passive: true});
+    interactions.forEach(type => window.addEventListener(type, loadWidget, {once: true, passive: true}));
+    launcher.addEventListener('click', openAfterLoad);
+    widget.hidden = false;
+})();
+JS;
+?>
+<?php if (isset($hyvaCsp)): ?>
+    <script><?= /* @noEscape */ $loader ?></script>
+    <?php $hyvaCsp->registerInlineScript(); ?>
+<?php else: ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $loader, false) ?>
+<?php endif; ?>

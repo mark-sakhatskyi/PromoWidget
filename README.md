@@ -36,3 +36,5 @@ In the Magento Admin, open **Stores → Configuration → General → Promo Widg
 The signup posts to Magento's native newsletter controller. Subscriber records, guest restrictions, confirmation emails and feedback after the redirect follow the store's Magento settings. The form uses the Hyvä newsletter reCAPTCHA integration when configured. The newsletter is rendered as a child block so a theme can override its template or supply a different integration later.
 
 The widget is disabled by default. Once enabled, it shows a manual launcher on the home page, CMS pages, category pages and product pages by default.
+
+The widget JavaScript loads on the Hyvä `init-external-scripts` event. Browsers can also load it on the first storefront interaction or launcher click when the theme does not dispatch that event. The auto-open delay starts after the widget script initializes.
