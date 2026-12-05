@@ -89,3 +89,13 @@ The API key is encrypted in Magento configuration and only used on the server. T
 The widget is disabled by default. Once enabled, it shows a manual launcher on the home page, CMS pages, category pages and product pages by default.
 
 The widget JavaScript loads on the Hyvä `init-external-scripts` event. Browsers can also load it on the first storefront interaction or launcher click when the theme does not dispatch that event. The auto-open delay starts after the widget script initializes.
+
+## Provider tests
+
+Run the standalone newsletter adapter tests with PHP 8.1 or later:
+
+```bash
+php tests/newsletter-providers.php
+```
+
+The tests use in-memory HTTP responses and test credentials. They cover all ten external adapters and can run without a Magento installation. Validate real API credentials and end-to-end storefront signup separately on a Magento staging instance.
