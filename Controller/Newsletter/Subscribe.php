@@ -12,6 +12,7 @@ use Magento\Framework\Data\Form\FormKey\Validator as FormKeyValidator;
 use Magento\Framework\Validator\EmailAddress;
 use Magento\Store\Model\ScopeInterface;
 use MarkSakhatskyi\PromoWidget\Model\Newsletter\ProviderRegistry;
+use MarkSakhatskyi\PromoWidget\Model\Newsletter\SignupRateLimiter;
 use Psr\Log\LoggerInterface;
 
 class Subscribe extends Action implements HttpPostActionInterface
@@ -22,6 +23,7 @@ class Subscribe extends Action implements HttpPostActionInterface
         private readonly EmailAddress $emailValidator,
         private readonly ScopeConfigInterface $config,
         private readonly ProviderRegistry $providers,
+        private readonly SignupRateLimiter $rateLimiter,
         private readonly LoggerInterface $logger
     ) {
         parent::__construct($context);
@@ -50,8 +52,15 @@ class Subscribe extends Action implements HttpPostActionInterface
             return $result;
         }
 
+        $email = trim($email);
         try {
-            $provider->subscribe(trim($email));
+            if (!$this->rateLimiter->allow($email)) {
+                $this->messageManager->addErrorMessage(__('Too many signup attempts. Please try again later.'));
+
+                return $result;
+            }
+
+            $provider->subscribe($email);
             $this->messageManager->addSuccessMessage(
                 __('We received your signup request. If confirmation is required, check your inbox.')
             );

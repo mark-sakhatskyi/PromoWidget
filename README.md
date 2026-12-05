@@ -66,15 +66,17 @@ Under **Newsletter → Subscription Provider**, select the service and enter its
 | Provider | Setup | Confirmation and audience checks |
 | --- | --- | --- |
 | Mailchimp | API Key and Audience ID | New contacts use double opt-in. Checks are scoped to the audience. |
-| Klaviyo | Private API key with `lists:write`, `profiles:read`, `profiles:write` and `subscriptions:write`, plus List ID | Confirmation follows list settings. The lookup uses account-level email marketing consent. |
+| Klaviyo | Private API key with `lists:read`, `lists:write`, `profiles:read`, `profiles:write` and `subscriptions:write`, plus List ID | Confirmation follows list settings. The lookup checks email marketing consent in the configured list. |
 | Brevo | API key, List ID and a double opt-in template ID | The template needs the DOI link. Confirmed contacts are checked against the list. |
-| MailerLite | API key and Group ID | Enable double opt-in for API signups in MailerLite if required. The lookup uses account-level subscriber status. |
+| MailerLite | API key and Group ID | Enable double opt-in for API signups in MailerLite if required. The lookup checks active membership in the configured group. |
 | ActiveCampaign | API key, API hostname and List ID | Direct API signup to the selected list. This does not use an ActiveCampaign form's confirmation workflow. |
-| GetResponse | API key and List Token | Confirmation follows the list's API subscription settings. Missing and pending contacts return an unknown status. Standard GetResponse accounts are supported. |
+| GetResponse | API key and List Token | Confirmation follows the list's API subscription settings. Pending confirmation and missing contacts are checked separately. Standard GetResponse accounts are supported. |
 | Omnisend | API key with contact read and write access | Direct email-channel signup. The lookup uses the account email-channel status. |
 | Mailjet | Public API key, secret API key and List ID | Direct list signup. Existing opt-outs are preserved. |
 | Campaign Monitor | API key and List ID | Confirmation follows list settings. Existing opt-outs are preserved. |
 | Kit (ConvertKit) | v4 API key | Direct account-level signup. This does not use a Kit form or its incentive email. |
+
+External signups are limited to 10 attempts per IP and 3 per email in each 15-minute window. On multi-node installations, use a shared Magento cache and lock backend so the counters are shared across nodes.
 
 Test each configured service with an address you control before enabling the widget on a storefront. Check confirmation delivery when enabled, active status after confirmation, and that the contact appears at the intended destination. If a provider reports an unknown or pending status, the alternate popup rules do not treat it as an unsubscribed contact.
 

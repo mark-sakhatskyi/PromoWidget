@@ -50,11 +50,12 @@ class ApiClient
         ?array $payload = null,
         bool $allowNotFound = false,
         string $method = 'POST',
-        ?int $missingErrorCode = null
+        ?int $missingErrorCode = null,
+        ?int $timeout = null,
+        bool $expectList = false
     ): ?array {
         $client = $this->curlFactory->create();
-        $timeout = $payload === null ? 2 : 8;
-        $client->setTimeout($timeout);
+        $client->setTimeout($timeout ?? ($payload === null ? 2 : 8));
         $client->setOption(CURLOPT_CONNECTTIMEOUT, 2);
         $client->setOption(CURLOPT_FOLLOWLOCATION, false);
 
@@ -90,6 +91,10 @@ class ApiClient
 
         $body = $client->getBody();
         $result = trim($body) === '' ? null : $this->json->unserialize($body);
+
+        if ($expectList && (!str_starts_with(ltrim($body), '[') || !is_array($result) || !array_is_list($result))) {
+            throw new \RuntimeException('The newsletter provider returned an unexpected response.');
+        }
 
         return is_array($result) ? $result : [];
     }

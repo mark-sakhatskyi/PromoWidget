@@ -126,3 +126,35 @@ namespace Magento\Framework\HTTP\Client {
         }
     }
 }
+
+namespace Magento\Framework\App {
+    interface CacheInterface
+    {
+        public function load($identifier);
+
+        public function save($data, $identifier, $tags = [], $lifeTime = null);
+    }
+}
+
+namespace Magento\Framework\HTTP\PhpEnvironment {
+    class RemoteAddress
+    {
+        public function __construct(public string $address)
+        {
+        }
+
+        public function getRemoteAddress(): string
+        {
+            return $this->address;
+        }
+    }
+}
+
+namespace Magento\Framework\Lock {
+    interface LockManagerInterface
+    {
+        public function lock(string $name, int $timeout = -1): bool;
+
+        public function unlock(string $name): bool;
+    }
+}

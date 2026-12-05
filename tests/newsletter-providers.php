@@ -1,9 +1,12 @@
 <?php
 declare(strict_types=1);
 
+use Magento\Framework\App\CacheInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\HTTP\Client\CurlFactory;
+use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
+use Magento\Framework\Lock\LockManagerInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Store\Model\StoreManagerInterface;
 use MarkSakhatskyi\PromoWidget\Model\Newsletter\ActiveCampaign;
@@ -18,6 +21,7 @@ use MarkSakhatskyi\PromoWidget\Model\Newsletter\MailerLite;
 use MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailjet;
 use MarkSakhatskyi\PromoWidget\Model\Newsletter\Omnisend;
 use MarkSakhatskyi\PromoWidget\Model\Newsletter\ProviderRegistry;
+use MarkSakhatskyi\PromoWidget\Model\Newsletter\SignupRateLimiter;
 
 require __DIR__ . '/fixtures/magento.php';
 
@@ -191,9 +195,9 @@ $tests = [
         });
     },
     'GetResponse sends the list token and accepts asynchronous creation' => static function () use ($email): void {
-        withClient(['getresponse_api_key' => 'encrypted:key', 'getresponse_campaign_id' => 'AB12'], [[200, []], [202]], static function ($api, $http) use ($email): void {
+        withClient(['getresponse_api_key' => 'encrypted:key', 'getresponse_campaign_id' => 'AB12'], [[200, []], [200, []], [202]], static function ($api, $http) use ($email): void {
             (new GetResponse($api))->subscribe($email);
-            same(['email' => $email, 'campaign' => ['campaignId' => 'AB12']], $http->requests[1]['payload']);
+            same(['email' => $email, 'campaign' => ['campaignId' => 'AB12']], $http->requests[2]['payload']);
         });
     },
     'Omnisend modifies the matching email channel on an existing contact' => static function () use ($email): void {
@@ -229,6 +233,117 @@ $tests = [
             $provider->subscribe($email);
             same(['GET', 'GET', 'POST'], array_column($http->requests, 'method'));
             same(false, $http->requests[2]['payload']['Resubscribe']);
+        });
+    },
+    'rate limit counts case-insensitive email and IP attempts across separate instances' => static function (): void {
+        $cache = new class implements CacheInterface {
+            private array $records = [];
+
+            public function load($identifier)
+            {
+                return $this->records[$identifier] ?? false;
+            }
+
+            public function save($data, $identifier, $tags = [], $lifeTime = null): bool
+            {
+                same(true, $lifeTime > 0 && $lifeTime <= 900);
+                $this->records[$identifier] = $data;
+
+                return true;
+            }
+        };
+        $locks = new class implements LockManagerInterface {
+            public bool $available = true;
+            private ?string $held = null;
+
+            public function lock(string $name, int $timeout = -1): bool
+            {
+                same(null, $this->held);
+                if (!$this->available) {
+                    return false;
+                }
+                $this->held = $name;
+
+                return true;
+            }
+
+            public function unlock(string $name): bool
+            {
+                same($this->held, $name);
+                $this->held = null;
+
+                return true;
+            }
+        };
+        $address = new RemoteAddress('192.0.2.1');
+        for ($i = 0; $i < 3; $i++) {
+            same(true, (new SignupRateLimiter($cache, $locks, $address))->allow('Person@example.com'));
+        }
+        $address->address = '192.0.2.2';
+        $limiter = new SignupRateLimiter($cache, $locks, $address);
+        same(false, $limiter->allow('person@example.com'));
+        for ($i = 0; $i < 9; $i++) {
+            same(true, $limiter->allow("person$i@example.com"));
+        }
+        same(false, $limiter->allow('another@example.com'));
+
+        $address->address = '192.0.2.3';
+        $locks->available = false;
+        same(false, $limiter->allow('another@example.com'));
+    },
+    'Klaviyo filters subscription status by configured list and consent' => static function () use ($email): void {
+        $settings = ['klaviyo_api_key' => 'encrypted:key', 'klaviyo_list_id' => 'L42'];
+        $profile = ['attributes' => ['subscriptions' => ['email' => ['marketing' => [
+            'consent' => 'SUBSCRIBED', 'can_receive_email_marketing' => true,
+        ]]]]];
+        withClient($settings, [[200, ['data' => []]], [200, ['data' => [$profile]]]], static function ($api, $http) use ($email): void {
+            $provider = new Klaviyo($api);
+            same('unsubscribed', $provider->getSubscriptionStatus($email));
+            same('subscribed', $provider->getSubscriptionStatus($email));
+            same('/api/lists/L42/profiles/', parse_url($http->requests[0]['url'], PHP_URL_PATH));
+            parse_str(parse_url($http->requests[0]['url'], PHP_URL_QUERY), $query);
+            same('equals(email,"' . $email . '")', $query['filter']);
+        });
+    },
+    'MailerLite only counts active members of the configured group' => static function () use ($email): void {
+        $settings = ['mailerlite_api_key' => 'encrypted:key', 'mailerlite_group_id' => '42'];
+        $responses = [
+            [200, ['data' => ['status' => 'active', 'groups' => [['id' => '71']]]]],
+            [200, ['data' => ['status' => 'active', 'groups' => [['id' => '42']]]]],
+            [200, ['data' => ['status' => 'active']]],
+        ];
+        withClient($settings, $responses, static function ($api) use ($email): void {
+            $provider = new MailerLite($api);
+            same('unsubscribed', $provider->getSubscriptionStatus($email));
+            same('subscribed', $provider->getSubscriptionStatus($email));
+            same(null, $provider->getSubscriptionStatus($email));
+        });
+    },
+    'GetResponse distinguishes absent, unconfirmed and subscribed contacts' => static function () use ($email): void {
+        $settings = ['getresponse_api_key' => 'encrypted:key', 'getresponse_campaign_id' => 'AB12'];
+        $contact = ['email' => $email];
+        $responses = [[200, []], [200, []], [200, []], [200, [$contact]], [200, [$contact]]];
+        withClient($settings, $responses, static function ($api, $http) use ($email): void {
+            $provider = new GetResponse($api);
+            same('unsubscribed', $provider->getSubscriptionStatus($email));
+            same(null, $provider->getSubscriptionStatus($email));
+            same('subscribed', $provider->getSubscriptionStatus($email));
+            $payload = $http->requests[1]['payload'];
+            same(['unconfirmed'], $payload['subscribersType']);
+            same(['AB12'], $payload['section'][0]['campaignIdsList']);
+            same('is', $payload['section'][0]['conditions'][0]['operator']);
+            same($email, $payload['section'][0]['conditions'][0]['value']);
+        });
+    },
+    'GetResponse rejects an empty API body in place of a contact list' => static function () use ($email): void {
+        $settings = ['getresponse_api_key' => 'encrypted:key', 'getresponse_campaign_id' => 'AB12'];
+        withClient($settings, [[200, []], [200]], static function ($api) use ($email): void {
+            try {
+                (new GetResponse($api))->getSubscriptionStatus($email);
+                throw new LogicException('An empty API response was accepted as a contact list.');
+            } catch (RuntimeException $failure) {
+                same('The newsletter provider returned an unexpected response.', $failure->getMessage());
+            }
         });
     },
 ];

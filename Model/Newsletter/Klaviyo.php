@@ -38,7 +38,8 @@ class Klaviyo implements ProviderInterface
 
     public function getSubscriptionStatus(string $email): ?string
     {
-        $marketing = $this->marketing($email);
+        $list = $this->api->identifier('klaviyo_list_id');
+        $marketing = $this->marketing($email, $list);
         if ($marketing === null) {
             return 'unsubscribed';
         }
@@ -50,13 +51,14 @@ class Klaviyo implements ProviderInterface
         };
     }
 
-    private function marketing(string $email): ?array
+    private function marketing(string $email, ?string $list = null): ?array
     {
         $query = http_build_query([
             'filter' => 'equals(email,' . json_encode($email, JSON_THROW_ON_ERROR) . ')',
             'additional-fields[profile]' => 'subscriptions',
         ], '', '&', PHP_QUERY_RFC3986);
-        $profiles = $this->api->request(self::URL . 'profiles/?' . $query, $this->headers());
+        $path = $list === null ? 'profiles/' : 'lists/' . $list . '/profiles/';
+        $profiles = $this->api->request(self::URL . $path . '?' . $query, $this->headers());
 
         if (($profiles['data'] ?? null) === []) {
             return null;

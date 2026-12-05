@@ -13,7 +13,7 @@ class GetResponse implements ProviderInterface
 
     public function subscribe(string $email): void
     {
-        if ($this->getSubscriptionStatus($email) === 'subscribed') {
+        if ($this->getSubscriptionStatus($email) !== 'unsubscribed') {
             return;
         }
 
@@ -25,10 +25,13 @@ class GetResponse implements ProviderInterface
 
     public function getSubscriptionStatus(string $email): ?string
     {
+        $campaignId = $this->campaignId();
+        $headers = $this->headers();
         $query = http_build_query(['query' => ['email' => $email]], '', '&', PHP_QUERY_RFC3986);
         $contacts = $this->api->request(
-            self::URL . 'campaigns/' . $this->campaignId() . '/contacts?' . $query,
-            $this->headers()
+            self::URL . 'campaigns/' . $campaignId . '/contacts?' . $query,
+            $headers,
+            expectList: true
         );
 
         foreach ($contacts as $contact) {
@@ -37,8 +40,24 @@ class GetResponse implements ProviderInterface
             }
         }
 
-        // The list of contacts does not distinguish pending confirmation from a missing contact.
-        return null;
+        $pending = $this->api->request(self::URL . 'search-contacts/contacts?perPage=1', $headers, [
+            'subscribersType' => ['unconfirmed'],
+            'sectionLogicOperator' => 'and',
+            'section' => [[
+                'campaignIdsList' => [$campaignId],
+                'subscriberCycle' => ['receiving_autoresponder', 'not_receiving_autoresponder'],
+                'subscriptionDate' => 'all_time',
+                'logicOperator' => 'and',
+                'conditions' => [[
+                    'conditionType' => 'email',
+                    'operatorType' => 'string_operator',
+                    'operator' => 'is',
+                    'value' => $email,
+                ]],
+            ]],
+        ], timeout: 2, expectList: true);
+
+        return $pending === [] ? 'unsubscribed' : null;
     }
 
     private function campaignId(): string

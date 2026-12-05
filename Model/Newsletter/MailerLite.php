@@ -21,16 +21,27 @@ class MailerLite implements ProviderInterface
 
     public function getSubscriptionStatus(string $email): ?string
     {
+        $groupId = $this->api->identifier('mailerlite_group_id', '/^[0-9]+$/D');
         $result = $this->api->request(self::URL . '/' . rawurlencode($email), $this->headers(), allowNotFound: true);
         if ($result === null) {
             return 'unsubscribed';
         }
 
-        return match ($result['data']['status'] ?? null) {
-            'active' => 'subscribed',
-            'unsubscribed' => 'unsubscribed',
-            default => null,
-        };
+        $subscriber = $result['data'] ?? [];
+        if (($subscriber['status'] ?? null) === 'unsubscribed') {
+            return 'unsubscribed';
+        }
+        if (($subscriber['status'] ?? null) !== 'active' || !is_array($subscriber['groups'] ?? null)) {
+            return null;
+        }
+
+        foreach ($subscriber['groups'] as $group) {
+            if ((string) ($group['id'] ?? '') === $groupId) {
+                return 'subscribed';
+            }
+        }
+
+        return 'unsubscribed';
     }
 
     private function headers(): array
