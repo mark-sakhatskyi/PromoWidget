@@ -1,0 +1,67 @@
+<?php
+declare(strict_types=1);
+
+namespace MarkSakhatskyi\PromoWidget\Controller\Newsletter;
+
+use Magento\Framework\App\Action\Action;
+use Magento\Framework\App\Action\Context;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\Controller\Result\Redirect;
+use Magento\Framework\Data\Form\FormKey\Validator as FormKeyValidator;
+use Magento\Framework\Validator\EmailAddress;
+use Magento\Store\Model\ScopeInterface;
+use MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailchimp;
+use Psr\Log\LoggerInterface;
+
+class Subscribe extends Action implements HttpPostActionInterface
+{
+    public function __construct(
+        Context $context,
+        private readonly FormKeyValidator $formKeyValidator,
+        private readonly EmailAddress $emailValidator,
+        private readonly ScopeConfigInterface $config,
+        private readonly Mailchimp $mailchimp,
+        private readonly LoggerInterface $logger
+    ) {
+        parent::__construct($context);
+    }
+
+    public function execute(): Redirect
+    {
+        $result = $this->resultRedirectFactory->create()->setUrl($this->_redirect->getRedirectUrl());
+        $request = $this->getRequest();
+
+        if (!$this->formKeyValidator->validate($request)
+            || !$this->config->isSetFlag('promo_widget/general/enabled', ScopeInterface::SCOPE_STORE)
+            || !$this->config->isSetFlag('promo_widget/newsletter/enabled', ScopeInterface::SCOPE_STORE)
+            || !$this->mailchimp->isSelected()
+        ) {
+            $this->messageManager->addErrorMessage(__('Newsletter signup is unavailable.'));
+
+            return $result;
+        }
+
+        $email = $request->getPost('email');
+        if (!is_string($email) || strlen(trim($email)) > 254 || !$this->emailValidator->isValid(trim($email))) {
+            $this->messageManager->addErrorMessage(__('Please enter a valid email address.'));
+
+            return $result;
+        }
+
+        try {
+            $this->mailchimp->subscribe(trim($email));
+            $this->messageManager->addSuccessMessage(
+                __('If confirmation is needed, check your inbox for a subscription email.')
+            );
+        } catch (\Exception $exception) {
+            $this->logger->warning('PromoWidget Mailchimp subscription failed.', [
+                'exception_type' => get_class($exception),
+                'code' => $exception->getCode(),
+            ]);
+            $this->messageManager->addErrorMessage(__('Unable to process your subscription. Please try again later.'));
+        }
+
+        return $result;
+    }
+}

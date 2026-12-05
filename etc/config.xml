@@ -12,6 +12,7 @@
             </general>
             <newsletter>
                 <enabled>1</enabled>
+                <provider>magento</provider>
             </newsletter>
         </promo_widget>
     </default>

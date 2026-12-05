@@ -111,6 +111,20 @@
                     <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
                     <attribute type="placeholder">Get new arrivals and customer favourites in your inbox.</attribute>
                 </field>
+                <field id="provider" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Subscription Provider</label>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\SubscriptionProvider</source_model>
+                </field>
+                <field id="mailchimp_api_key" translate="label" type="obscure" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Mailchimp API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">mailchimp</field></depends>
+                </field>
+                <field id="mailchimp_audience_id" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Mailchimp Audience ID</label>
+                    <comment>New contacts receive a confirmation email from Mailchimp.</comment>
+                    <depends><field id="provider">mailchimp</field></depends>
+                </field>
             </group>
         </section>
     </system>

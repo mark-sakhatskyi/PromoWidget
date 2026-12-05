@@ -7,11 +7,16 @@ use Magento\Framework\Escaper;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Magento\Newsletter\Block\Subscribe;
 use MarkSakhatskyi\PromoWidget\ViewModel\NewsletterCaptcha;
+use MarkSakhatskyi\PromoWidget\ViewModel\NewsletterProvider;
 
 /** @var Subscribe $block */
 /** @var Escaper $escaper */
 /** @var ViewModelRegistry $viewModels */
 /** @var SecureHtmlRenderer $secureRenderer */
+
+$formAction = $viewModels->require(NewsletterProvider::class)->usesMailchimp()
+    ? $block->getUrl('promo_widget/newsletter/subscribe')
+    : $block->getFormActionUrl();
 
 $captchaInput = '';
 $captchaValidation = '';
@@ -26,7 +31,7 @@ if ($viewModels->require(NewsletterCaptcha::class)->isEnabled()) {
 }
 ?>
 <form id="promo-widget-newsletter" class="promo-widget__form"
-      action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>" method="post">
+      action="<?= $escaper->escapeUrl($formAction) ?>" method="post">
     <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
     <label for="promo-widget-email"><?= $escaper->escapeHtml(__('Email address')) ?></label>
     <input id="promo-widget-email" name="email" type="email" autocomplete="email"
