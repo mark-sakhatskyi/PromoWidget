@@ -32,6 +32,25 @@ bin/magento cache:clean
 
 In production mode, run your regular DI compilation and static-content deployment for the storefront locales. The widget ships its own CSS and JavaScript, so it requires no Tailwind rebuild.
 
+### Test the newsletter provider branch on staging
+
+The external newsletter providers are available on `feature/newsletter-providers`, not `main`. From the root of a staging Magento project with Hyvä installed, add the VCS repository if it is not already configured:
+
+```bash
+composer config repositories.promo-widget vcs https://github.com/mark-sakhatskyi/PromoWidget.git
+```
+
+Then install the feature branch or switch an existing installation to it:
+
+```bash
+composer require 'mark-sakhatskyi/promo-widget:dev-feature/newsletter-providers'
+bin/magento module:enable MarkSakhatskyi_PromoWidget
+bin/magento setup:upgrade
+bin/magento cache:clean
+```
+
+On production-mode staging, also run your usual DI compilation and static-content deployment. In **Stores → Configuration → General → Promo Widget → Newsletter**, verify that **Subscription Provider** lists the external providers for the intended store view. Use test credentials and an email address you control to verify signup.
+
 ## Update an existing installation
 
 ```bash
