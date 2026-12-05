@@ -14,7 +14,7 @@ use MarkSakhatskyi\PromoWidget\ViewModel\NewsletterProvider;
 /** @var ViewModelRegistry $viewModels */
 /** @var SecureHtmlRenderer $secureRenderer */
 
-$formAction = $viewModels->require(NewsletterProvider::class)->usesMailchimp()
+$formAction = $viewModels->require(NewsletterProvider::class)->usesExternalProvider()
     ? $block->getUrl('promo_widget/newsletter/subscribe')
     : $block->getFormActionUrl();
 

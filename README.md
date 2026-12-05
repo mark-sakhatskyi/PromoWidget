@@ -59,7 +59,28 @@ The default offer is used when the alternate rules do not match or audience reso
 
 Audience selection uses an uncached, same-origin request on pages where the widget is active. The response contains only display flags. Offer copy is storefront content, so use it for public marketing copy and keep private coupon codes in the confirmation or welcome email.
 
-### Mailchimp signup
+### External newsletter providers
+
+Under **Newsletter → Subscription Provider**, select the service and enter its credentials for the current Store View. With an external provider selected, the popup sends the signup directly to that service. Magento newsletter forms elsewhere in the storefront keep their native behavior.
+
+| Provider | Setup | Confirmation and audience checks |
+| --- | --- | --- |
+| Mailchimp | API Key and Audience ID | New contacts use double opt-in. Checks are scoped to the audience. |
+| Klaviyo | Private API key with `lists:write`, `profiles:read`, `profiles:write` and `subscriptions:write`, plus List ID | Confirmation follows list settings. The lookup uses account-level email marketing consent. |
+| Brevo | API key, List ID and a double opt-in template ID | The template needs the DOI link. Confirmed contacts are checked against the list. |
+| MailerLite | API key and Group ID | Enable double opt-in for API signups in MailerLite if required. The lookup uses account-level subscriber status. |
+| ActiveCampaign | API key, API hostname and List ID | Direct API signup to the selected list. This does not use an ActiveCampaign form's confirmation workflow. |
+| GetResponse | API key and List Token | Confirmation follows the list's API subscription settings. Missing and pending contacts return an unknown status. Standard GetResponse accounts are supported. |
+| Omnisend | API key with contact read and write access | Direct email-channel signup. The lookup uses the account email-channel status. |
+| Mailjet | Public API key, secret API key and List ID | Direct list signup. Existing opt-outs are preserved. |
+| Campaign Monitor | API key and List ID | Confirmation follows list settings. Existing opt-outs are preserved. |
+| Kit (ConvertKit) | v4 API key | Direct account-level signup. This does not use a Kit form or its incentive email. |
+
+Test each configured service with an address you control before enabling the widget on a storefront. Check confirmation delivery when enabled, active status after confirmation, and that the contact appears at the intended destination. If a provider reports an unknown or pending status, the alternate popup rules do not treat it as an unsubscribed contact.
+
+Services that already sync native Magento Newsletter subscriptions can use **Magento Newsletter** mode. A separate Magento module can register additional adapters implementing `Model\\Newsletter\\ProviderInterface` in `ProviderRegistry` and supply the corresponding admin options.
+
+#### Mailchimp signup
 
 In **Newsletter**, select **Mailchimp** under **Subscription Provider** and enter the **Mailchimp API Key** and **Mailchimp Audience ID** for the store view. Choose an audience that accepts email-only signup. The widget sends new contacts to Mailchimp with double opt-in and preserves the status of existing contacts. Mailchimp handles confirmation and subscriber records for this form. Magento's native newsletter forms still use Magento.
 

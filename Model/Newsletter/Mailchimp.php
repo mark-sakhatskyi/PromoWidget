@@ -8,9 +8,8 @@ use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\HTTP\Client\CurlFactory;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Store\Model\ScopeInterface;
-use MarkSakhatskyi\PromoWidget\Model\Config\Source\SubscriptionProvider;
 
-class Mailchimp
+class Mailchimp implements ProviderInterface
 {
     private const CONFIG_PREFIX = 'promo_widget/newsletter/';
 
@@ -20,11 +19,6 @@ class Mailchimp
         private readonly CurlFactory $curlFactory,
         private readonly Json $json
     ) {
-    }
-
-    public function isSelected(): bool
-    {
-        return $this->setting('provider') === SubscriptionProvider::MAILCHIMP;
     }
 
     public function subscribe(string $email): void

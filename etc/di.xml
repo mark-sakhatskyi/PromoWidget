@@ -4,7 +4,32 @@
     <type name="Magento\Config\Model\Config\TypePool">
         <arguments>
             <argument name="sensitive" xsi:type="array">
+                <item name="promo_widget/newsletter/campaignmonitor_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/mailjet_api_key" xsi:type="string">1</item>
                 <item name="promo_widget/newsletter/mailchimp_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/klaviyo_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/brevo_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/mailerlite_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/activecampaign_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/getresponse_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/omnisend_api_key" xsi:type="string">1</item>
+                <item name="promo_widget/newsletter/kit_api_key" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="MarkSakhatskyi\PromoWidget\Model\Newsletter\ProviderRegistry">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="campaignmonitor" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\CampaignMonitor</item>
+                <item name="mailjet" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailjet</item>
+                <item name="mailchimp" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailchimp</item>
+                <item name="klaviyo" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Klaviyo</item>
+                <item name="brevo" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Brevo</item>
+                <item name="mailerlite" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\MailerLite</item>
+                <item name="activecampaign" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\ActiveCampaign</item>
+                <item name="getresponse" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\GetResponse</item>
+                <item name="omnisend" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Omnisend</item>
+                <item name="kit" xsi:type="object">MarkSakhatskyi\PromoWidget\Model\Newsletter\Kit</item>
             </argument>
         </arguments>
     </type>

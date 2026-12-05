@@ -129,6 +129,92 @@
                     <label>Hide Signup Form for Confirmed Subscribers</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
+                <field id="klaviyo_api_key" translate="label" type="obscure" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Klaviyo API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">klaviyo</field></depends>
+                </field>
+                <field id="klaviyo_list_id" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Klaviyo List ID</label>
+                    <depends><field id="provider">klaviyo</field></depends>
+                </field>
+                <field id="brevo_api_key" translate="label" type="obscure" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Brevo API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">brevo</field></depends>
+                </field>
+                <field id="brevo_list_id" translate="label" type="text" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Brevo List ID</label>
+                    <depends><field id="provider">brevo</field></depends>
+                </field>
+                <field id="brevo_template_id" translate="label" type="text" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Brevo Double Opt-in Template ID</label>
+                    <depends><field id="provider">brevo</field></depends>
+                </field>
+                <field id="mailerlite_api_key" translate="label" type="obscure" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>MailerLite API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">mailerlite</field></depends>
+                </field>
+                <field id="mailerlite_group_id" translate="label" type="text" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>MailerLite Group ID</label>
+                    <depends><field id="provider">mailerlite</field></depends>
+                </field>
+                <field id="activecampaign_api_key" translate="label" type="obscure" sortOrder="160" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>ActiveCampaign API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">activecampaign</field></depends>
+                </field>
+                <field id="activecampaign_host" translate="label comment" type="text" sortOrder="170" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>ActiveCampaign API Host</label>
+                    <comment>Enter only the hostname from your account's API URL, for example example.api-us1.com.</comment>
+                    <depends><field id="provider">activecampaign</field></depends>
+                </field>
+                <field id="activecampaign_list_id" translate="label" type="text" sortOrder="180" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>ActiveCampaign List ID</label>
+                    <depends><field id="provider">activecampaign</field></depends>
+                </field>
+                <field id="getresponse_api_key" translate="label" type="obscure" sortOrder="190" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>GetResponse API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">getresponse</field></depends>
+                </field>
+                <field id="getresponse_campaign_id" translate="label" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>GetResponse List Token</label>
+                    <depends><field id="provider">getresponse</field></depends>
+                </field>
+                <field id="omnisend_api_key" translate="label" type="obscure" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Omnisend API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">omnisend</field></depends>
+                </field>
+                <field id="kit_api_key" translate="label" type="obscure" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Kit (ConvertKit) API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">kit</field></depends>
+                </field>
+                <field id="mailjet_api_key" translate="label" type="obscure" sortOrder="250" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Mailjet Secret API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">mailjet</field></depends>
+                </field>
+                <field id="mailjet_public_key" translate="label" type="text" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Mailjet Public API Key</label>
+                    <depends><field id="provider">mailjet</field></depends>
+                </field>
+                <field id="mailjet_list_id" translate="label" type="text" sortOrder="270" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Mailjet List ID</label>
+                    <depends><field id="provider">mailjet</field></depends>
+                </field>
+                <field id="campaignmonitor_api_key" translate="label" type="obscure" sortOrder="280" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Campaign Monitor API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="provider">campaignmonitor</field></depends>
+                </field>
+                <field id="campaignmonitor_list_id" translate="label" type="text" sortOrder="290" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Campaign Monitor List ID</label>
+                    <depends><field id="provider">campaignmonitor</field></depends>
+                </field>
             </group>
             <group id="variant" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Alternate Popup</label>

@@ -11,7 +11,7 @@ use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Data\Form\FormKey\Validator as FormKeyValidator;
 use Magento\Framework\Validator\EmailAddress;
 use Magento\Store\Model\ScopeInterface;
-use MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailchimp;
+use MarkSakhatskyi\PromoWidget\Model\Newsletter\ProviderRegistry;
 use Psr\Log\LoggerInterface;
 
 class Subscribe extends Action implements HttpPostActionInterface
@@ -21,7 +21,7 @@ class Subscribe extends Action implements HttpPostActionInterface
         private readonly FormKeyValidator $formKeyValidator,
         private readonly EmailAddress $emailValidator,
         private readonly ScopeConfigInterface $config,
-        private readonly Mailchimp $mailchimp,
+        private readonly ProviderRegistry $providers,
         private readonly LoggerInterface $logger
     ) {
         parent::__construct($context);
@@ -31,11 +31,12 @@ class Subscribe extends Action implements HttpPostActionInterface
     {
         $result = $this->resultRedirectFactory->create()->setUrl($this->_redirect->getRedirectUrl());
         $request = $this->getRequest();
+        $provider = $this->providers->selected();
 
         if (!$this->formKeyValidator->validate($request)
             || !$this->config->isSetFlag('promo_widget/general/enabled', ScopeInterface::SCOPE_STORE)
             || !$this->config->isSetFlag('promo_widget/newsletter/enabled', ScopeInterface::SCOPE_STORE)
-            || !$this->mailchimp->isSelected()
+            || $provider === null
         ) {
             $this->messageManager->addErrorMessage(__('Newsletter signup is unavailable.'));
 
@@ -50,12 +51,12 @@ class Subscribe extends Action implements HttpPostActionInterface
         }
 
         try {
-            $this->mailchimp->subscribe(trim($email));
+            $provider->subscribe(trim($email));
             $this->messageManager->addSuccessMessage(
-                __('If confirmation is needed, check your inbox for a subscription email.')
+                __('We received your signup request. If confirmation is required, check your inbox.')
             );
         } catch (\Exception $exception) {
-            $this->logger->warning('PromoWidget Mailchimp subscription failed.', [
+            $this->logger->warning('PromoWidget external newsletter subscription failed.', [
                 'exception_type' => get_class($exception),
                 'code' => $exception->getCode(),
             ]);

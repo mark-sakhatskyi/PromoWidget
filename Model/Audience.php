@@ -11,7 +11,7 @@ use Magento\Sales\Model\Order;
 use Magento\Sales\Model\ResourceModel\Order\CollectionFactory;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
-use MarkSakhatskyi\PromoWidget\Model\Newsletter\Mailchimp;
+use MarkSakhatskyi\PromoWidget\Model\Newsletter\ProviderRegistry;
 
 class Audience
 {
@@ -21,7 +21,7 @@ class Audience
         private readonly StoreManagerInterface $stores,
         private readonly CollectionFactory $orders,
         private readonly SubscriberFactory $subscribers,
-        private readonly Mailchimp $mailchimp
+        private readonly ProviderRegistry $providers
     ) {
     }
 
@@ -75,8 +75,9 @@ class Audience
             return null;
         }
 
-        if ($this->mailchimp->isSelected()) {
-            return $this->mailchimp->getSubscriptionStatus($email);
+        $provider = $this->providers->selected();
+        if ($provider !== null) {
+            return $provider->getSubscriptionStatus($email);
         }
 
         $subscriber = $this->subscribers->create()->loadBySubscriberEmail(
