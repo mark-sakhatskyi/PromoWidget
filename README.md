@@ -51,6 +51,14 @@ In the Magento Admin, open **Stores → Configuration → General → Promo Widg
 
 With **Magento Newsletter** selected, signup posts to Magento's native newsletter controller. Subscriber records, guest restrictions, confirmation emails and feedback after the redirect follow the store's Magento settings. The form uses the Hyvä newsletter reCAPTCHA integration when configured. The newsletter is rendered as a child block so a theme can override its template or supply a different integration later.
 
+### Alternate popup
+
+Enable **Alternate Popup** for a store view to define a second offer with its own heading, title, text, image and button. Set the **Visitor Type**, **Purchase History** and **Subscription Status** rules. All selected conditions must match. Purchase history covers completed orders on the current website. Order and subscription rules that require customer information apply to signed-in customers.
+
+The default offer is used when the alternate rules do not match or audience resolution fails. **Hide Signup Form for Confirmed Subscribers** is a separate newsletter setting and applies to both offers. The widget uses Magento Newsletter or the configured Mailchimp audience to check subscription status. Pending confirmations do not qualify as unsubscribed.
+
+Audience selection uses an uncached, same-origin request on pages where the widget is active. The response contains only display flags. Offer copy is storefront content, so use it for public marketing copy and keep private coupon codes in the confirmation or welcome email.
+
 ### Mailchimp signup
 
 In **Newsletter**, select **Mailchimp** under **Subscription Provider** and enter the **Mailchimp API Key** and **Mailchimp Audience ID** for the store view. Choose an audience that accepts email-only signup. The widget sends new contacts to Mailchimp with double opt-in and preserves the status of existing contacts. Mailchimp handles confirmation and subscriber records for this form. Magento's native newsletter forms still use Magento.

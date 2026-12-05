@@ -50,9 +50,9 @@ class Widget extends Template
         return preg_match(ButtonColor::PATTERN, $color) ? $color : '';
     }
 
-    public function getOfferImage(): string
+    public function getOfferImage(string $group = 'offer'): string
     {
-        $image = $this->setting('offer/image');
+        $image = $this->setting($group . '/image');
         if ($image === '') {
             return '';
         }
@@ -62,9 +62,9 @@ class Widget extends Template
         return rtrim($baseUrl, '/') . '/promo_widget/' . ltrim($image, '/');
     }
 
-    public function getCallToActionUrl(): string
+    public function getCallToActionUrl(string $group = 'offer'): string
     {
-        $url = $this->setting('offer/cta_url');
+        $url = $this->setting($group . '/cta_url');
         if ($url === '') {
             return '';
         }

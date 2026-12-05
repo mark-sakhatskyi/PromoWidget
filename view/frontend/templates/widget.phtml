@@ -10,17 +10,63 @@ use MarkSakhatskyi\PromoWidget\Block\Widget;
 /** @var SecureHtmlRenderer $secureRenderer */
 
 $heading = $block->setting('offer/heading');
-$title = $block->setting('offer/title');
-$description = $block->setting('offer/description');
-$image = $block->getOfferImage();
-$ctaLabel = $block->setting('offer/cta_label') ?: __('View bestsellers');
-$ctaUrl = $block->getCallToActionUrl();
-$imageAlt = $block->setting('offer/image_alt');
 $newsletterDescription = $block->setting('newsletter/description');
 $newsletter = $block->getNewsletterHtml();
-$hasOffer = $title !== '' || $description !== '' || $image !== '' || $ctaUrl !== '';
 
-if (!$hasOffer && $newsletter === '') {
+$readOffer = static function (string $group) use ($block): array {
+    return [
+        'title' => $block->setting($group . '/title'),
+        'description' => $block->setting($group . '/description'),
+        'image' => $block->getOfferImage($group),
+        'imageAlt' => $block->setting($group . '/image_alt'),
+        'ctaLabel' => $block->setting($group . '/cta_label') ?: __('View bestsellers'),
+        'ctaUrl' => $block->getCallToActionUrl($group),
+    ];
+};
+$defaultOffer = $readOffer('offer');
+$hasOffer = $defaultOffer['title'] !== '' || $defaultOffer['description'] !== ''
+    || $defaultOffer['image'] !== '' || $defaultOffer['ctaUrl'] !== '';
+$alternateOffer = $readOffer('variant');
+$variantEnabled = $block->setting('variant/enabled') === '1'
+    && ($alternateOffer['title'] !== '' || $alternateOffer['description'] !== ''
+        || $alternateOffer['image'] !== '' || $alternateOffer['ctaUrl'] !== '');
+$personalize = $variantEnabled || ($newsletter !== '' && $block->setting('newsletter/hide_for_subscribers') === '1');
+
+$renderOffer = static function (array $offer) use ($escaper): void {
+    [
+        'image' => $image,
+        'imageAlt' => $imageAlt,
+        'title' => $title,
+        'description' => $description,
+        'ctaUrl' => $ctaUrl,
+        'ctaLabel' => $ctaLabel,
+    ] = $offer;
+    ?>
+      <?php if ($image !== ''): ?>
+          <?php if ($ctaUrl !== ''): ?>
+              <a href="<?= $escaper->escapeUrl($ctaUrl) ?>"
+                 aria-label="<?= $escaper->escapeHtmlAttr($ctaLabel) ?>">
+          <?php endif; ?>
+          <img src="<?= $escaper->escapeUrl($image) ?>"
+               alt="<?= $escaper->escapeHtmlAttr($imageAlt) ?>"
+               loading="lazy" decoding="async">
+          <?php if ($ctaUrl !== ''): ?>
+              </a>
+          <?php endif; ?>
+      <?php endif; ?>
+      <h3><?= $escaper->escapeHtml($title ?: __('Shop our bestsellers')) ?></h3>
+      <p><?= nl2br($escaper->escapeHtml(
+          $description ?: __('Discover the products our customers come back for.')
+      )) ?></p>
+      <?php if ($ctaUrl !== ''): ?>
+          <a class="promo-widget__action" href="<?= $escaper->escapeUrl($ctaUrl) ?>">
+              <?= $escaper->escapeHtml($ctaLabel) ?>
+          </a>
+      <?php endif; ?>
+    <?php
+};
+
+if (!$hasOffer && $newsletter === '' && !$variantEnabled) {
     return;
 }
 ?>
@@ -29,6 +75,9 @@ if (!$hasOffer && $newsletter === '') {
 )) ?>">
 <div class="promo-widget"
      data-promo-widget
+     <?php if ($personalize): ?>
+     data-audience-url="<?= $escaper->escapeUrl($block->getUrl('promo_widget/audience/resolve')) ?>"
+     <?php endif; ?>
      data-widget-script="<?= $escaper->escapeUrl($block->getViewFileUrl('MarkSakhatskyi_PromoWidget::js/widget.js')) ?>"
      data-accent="<?= $escaper->escapeHtmlAttr($block->setting('general/accent')) ?>"
      data-button-color="<?= $escaper->escapeHtmlAttr($block->getButtonColor()) ?>"
@@ -61,33 +110,20 @@ if (!$hasOffer && $newsletter === '') {
             </button>
         </header>
         <div class="promo-widget__body">
-            <?php if ($hasOffer): ?>
-                <article class="promo-widget__offer">
-                    <?php if ($image !== ''): ?>
-                        <?php if ($ctaUrl !== ''): ?>
-                            <a href="<?= $escaper->escapeUrl($ctaUrl) ?>"
-                               aria-label="<?= $escaper->escapeHtmlAttr($ctaLabel) ?>">
-                        <?php endif; ?>
-                        <img src="<?= $escaper->escapeUrl($image) ?>"
-                             alt="<?= $escaper->escapeHtmlAttr($imageAlt) ?>"
-                             loading="lazy" decoding="async">
-                        <?php if ($ctaUrl !== ''): ?>
-                            </a>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                    <h3><?= $escaper->escapeHtml($title ?: __('Shop our bestsellers')) ?></h3>
-                    <p><?= nl2br($escaper->escapeHtml(
-                        $description ?: __('Discover the products our customers come back for.')
-                    )) ?></p>
-                    <?php if ($ctaUrl !== ''): ?>
-                        <a class="promo-widget__action" href="<?= $escaper->escapeUrl($ctaUrl) ?>">
-                            <?= $escaper->escapeHtml($ctaLabel) ?>
-                        </a>
-                    <?php endif; ?>
-                </article>
+            <article class="promo-widget__offer" data-promo-offer<?php if (!$hasOffer): ?> hidden<?php endif; ?>>
+                <?php if ($hasOffer): ?>
+                    <?php $renderOffer($defaultOffer); ?>
+                <?php endif; ?>
+            </article>
+            <?php if ($variantEnabled): ?>
+                <template data-promo-variant-offer
+                          data-heading="<?= $escaper->escapeHtmlAttr($block->setting('variant/heading')) ?>"
+                          data-show-newsletter="<?= $escaper->escapeHtmlAttr($block->setting('variant/show_newsletter')) ?>">
+                    <?php $renderOffer($alternateOffer); ?>
+                </template>
             <?php endif; ?>
             <?php if ($newsletter !== ''): ?>
-                <section class="promo-widget__newsletter" aria-labelledby="promo-widget-newsletter-title">
+                <section class="promo-widget__newsletter" data-promo-newsletter aria-labelledby="promo-widget-newsletter-title">
                     <h3 id="promo-widget-newsletter-title">
                         <?= $escaper->escapeHtml($block->setting('newsletter/heading') ?: __('Get the latest updates')) ?>
                     </h3>
@@ -136,7 +172,7 @@ if (!$hasOffer && $newsletter === '') {
     window.addEventListener('init-external-scripts', loadWidget, {once: true, passive: true});
     interactions.forEach(type => window.addEventListener(type, loadWidget, {once: true, passive: true}));
     launcher.addEventListener('click', openAfterLoad);
-    widget.hidden = false;
+    widget.hidden = Boolean(widget.dataset.audienceUrl);
 })();
 JS;
 ?>

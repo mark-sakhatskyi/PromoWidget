@@ -29,6 +29,46 @@ class Mailchimp
 
     public function subscribe(string $email): void
     {
+        [$client, $url] = $this->prepareMemberRequest($email, 8);
+        $client->setOption(CURLOPT_CUSTOMREQUEST, 'PUT');
+        $client->addHeader('Content-Type', 'application/json');
+        $client->post($url, $this->json->serialize([
+            'email_address' => $email,
+            'status_if_new' => 'pending',
+        ]));
+
+        if ($client->getStatus() !== 200) {
+            throw new \RuntimeException('Mailchimp rejected the subscription.', (int) $client->getStatus());
+        }
+    }
+
+    public function getSubscriptionStatus(string $email): ?string
+    {
+        [$client, $url] = $this->prepareMemberRequest($email, 2);
+        $client->get($url . '?fields=status');
+
+        if ($client->getStatus() === 404) {
+            $audienceUrl = strstr($url, '/members/', true);
+            $client->get($audienceUrl . '?fields=id');
+
+            return $client->getStatus() === 200 ? 'unsubscribed' : null;
+        }
+
+        if ($client->getStatus() !== 200) {
+            return null;
+        }
+
+        $member = $this->json->unserialize($client->getBody());
+        return match ($member['status'] ?? null) {
+            'subscribed' => 'subscribed',
+            'unsubscribed' => 'unsubscribed',
+            default => null,
+        };
+    }
+
+    /** @return array{0: \Magento\Framework\HTTP\Client\Curl, 1: string} */
+    private function prepareMemberRequest(string $email, int $timeout): array
+    {
         $apiKey = trim($this->encryptor->decrypt($this->setting('mailchimp_api_key')));
         $audienceId = $this->setting('mailchimp_audience_id');
         if (!preg_match('/^[a-zA-Z0-9]+-(us[0-9]+)$/D', $apiKey, $matches)
@@ -46,20 +86,12 @@ class Mailchimp
         );
 
         $client = $this->curlFactory->create();
-        $client->setTimeout(8);
+        $client->setTimeout($timeout);
         $client->setOption(CURLOPT_CONNECTTIMEOUT, 3);
         $client->setOption(CURLOPT_FOLLOWLOCATION, false);
-        $client->setOption(CURLOPT_CUSTOMREQUEST, 'PUT');
         $client->addHeader('Authorization', 'Bearer ' . $apiKey);
-        $client->addHeader('Content-Type', 'application/json');
-        $client->post($url, $this->json->serialize([
-            'email_address' => $email,
-            'status_if_new' => 'pending',
-        ]));
 
-        if ($client->getStatus() !== 200) {
-            throw new \RuntimeException('Mailchimp rejected the subscription.', (int) $client->getStatus());
-        }
+        return [$client, $url];
     }
 
     private function setting(string $key): string

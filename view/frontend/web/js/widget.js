@@ -10,7 +10,25 @@
         return luminance > 0.179 ? '#000' : '#fff';
     }
 
-    document.querySelectorAll('[data-promo-widget]').forEach((widget) => {
+    async function resolveAudience(url) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 5000);
+
+        try {
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            return response.ok ? ((await response.json()) ?? {}) : {};
+        } catch {
+            return {};
+        } finally {
+            window.clearTimeout(timeout);
+        }
+    }
+
+    document.querySelectorAll('[data-promo-widget]').forEach(async (widget) => {
         const launcher = widget.querySelector('[data-promo-launcher]');
         const panel = widget.querySelector('[data-promo-panel]');
         const closeButton = panel.querySelector('[data-promo-close]');
@@ -64,6 +82,29 @@
         if (/^#[0-9a-f]{6}$/i.test(color)) {
             widget.style.setProperty('--promo-widget-button-color', color);
             widget.style.setProperty('--promo-widget-button-text', getButtonTextColor(color));
+        }
+
+        if (widget.dataset.audienceUrl) {
+            const audience = await resolveAudience(widget.dataset.audienceUrl);
+            const variant = widget.querySelector('[data-promo-variant-offer]');
+            const offer = widget.querySelector('[data-promo-offer]');
+            const newsletter = widget.querySelector('[data-promo-newsletter]');
+            const useVariant = audience.useVariant === true && variant;
+
+            if (useVariant) {
+                offer.replaceChildren(variant.content.cloneNode(true));
+                offer.hidden = false;
+
+                if (variant.dataset.heading) {
+                    panel.querySelector('#promo-widget-title').textContent = variant.dataset.heading;
+                }
+            }
+            if (newsletter && (audience.hideNewsletter === true || (useVariant && variant.dataset.showNewsletter === '0'))) {
+                newsletter.hidden = true;
+            }
+            if (offer.hidden && (!newsletter || newsletter.hidden)) {
+                return;
+            }
         }
 
         widget.hidden = false;

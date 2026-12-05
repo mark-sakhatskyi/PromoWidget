@@ -125,6 +125,69 @@
                     <comment>New contacts receive a confirmation email from Mailchimp.</comment>
                     <depends><field id="provider">mailchimp</field></depends>
                 </field>
+                <field id="hide_for_subscribers" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Hide Signup Form for Confirmed Subscribers</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="variant" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Alternate Popup</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Alternate Popup</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="audience" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Visitor Type</label>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\AudienceCondition</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="order" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Purchase History</label>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\OrderCondition</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="subscription" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Subscription Status</label>
+                    <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\NewsletterCondition</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="heading" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Popup Heading</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Offer Title</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="description" translate="label" type="textarea" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Offer Text</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="image" translate="label comment" type="image" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Offer Image</label>
+                    <comment>Recommended image size is 700 × 384 px. Keep the main subject near the centre.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Image</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="1">promo_widget</upload_dir>
+                    <base_url type="media" scope_info="1">promo_widget</base_url>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="image_alt" translate="label" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Offer Image Alt Text</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="cta_label" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Button Label</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="cta_url" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alternate Button URL</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="show_newsletter" translate="label" type="select" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Newsletter Form in Alternate Popup</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
             </group>
         </section>
     </system>

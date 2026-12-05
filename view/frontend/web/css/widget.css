@@ -138,7 +138,7 @@
     justify-self: start;
 }
 
-.promo-widget__offer + .promo-widget__newsletter {
+.promo-widget__offer:not([hidden]) + .promo-widget__newsletter {
     padding-top: var(--promo-widget-gap);
     border-top: 1px solid var(--promo-widget-border);
 }
