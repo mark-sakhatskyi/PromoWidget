@@ -13,11 +13,15 @@ class Widget extends Template
 {
     private const CONFIG_PREFIX = 'promo_widget/';
 
+    /** @var StoreManagerInterface */
+    private $storeManager;
+
     public function __construct(
         Template\Context $context,
-        private readonly StoreManagerInterface $storeManager,
+        StoreManagerInterface $storeManager,
         array $data = []
     ) {
+        $this->storeManager = $storeManager;
         parent::__construct($context, $data);
     }
 

@@ -8,8 +8,12 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
 
 class NewsletterCaptcha implements ArgumentInterface
 {
-    public function __construct(private readonly Manager $modules)
+    /** @var Manager */
+    private $modules;
+
+    public function __construct(Manager $modules)
     {
+        $this->modules = $modules;
     }
 
     public function isEnabled(): bool

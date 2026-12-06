@@ -4,17 +4,15 @@ Promo Widget adds a floating launcher and a promotional panel to Hyvä storefron
 
 ## Compatibility
 
-Promo Widget requires PHP 8.1 or later within the PHP 8 series and Hyvä Theme Module 1.2.3 or later within the 1.x series. Your PHP version must also be supported by your Magento release and the Hyvä version installed in your store.
+This is the PHP 7.4 legacy branch. It targets Magento Open Source / Adobe Commerce 2.4.3-p2 with PHP 7.4 and Hyvä Theme Module 1.1.13 or a compatible 1.1.x release.
 
-| Magento release line | PHP versions listed by Adobe |
+| Component | Supported version |
 | --- | --- |
-| 2.4.4 and 2.4.5 | 8.1 |
-| 2.4.6 | 8.1, 8.2 |
-| 2.4.7 | 8.2, 8.3 |
-| 2.4.8 | 8.3, 8.4 |
-| 2.4.9 | 8.5 |
+| PHP | 7.4 |
+| Magento | 2.4.3-p2 (2.4.3 patch line) |
+| Hyvä Theme Module | 1.1.13 (1.1.x) |
 
-This table describes the platform requirements. Promo Widget has yet to be verified on all of these combinations. Check the requirements for your exact Magento patch release and Hyvä version before installing. PHP 7.4 and 8.0 are outside the package requirements.
+Magento 2.4.4 and newer require PHP 8.1 or later and are not supported by this branch. Use the `main` branch for the current PHP 8.1+ / Magento 2.4.4+ line. This legacy branch is pinned to the Magento 2.4.3 dependency line and does not receive features added to `main` automatically.
 
 [Adobe Commerce system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) · [Hyvä Theme system requirements](https://docs.hyva.io/hyva-themes/getting-started/)
 
