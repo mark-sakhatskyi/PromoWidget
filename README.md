@@ -1,6 +1,6 @@
-# Promo Widget for Hyvä
+# Promo Widget for Magento
 
-Promo Widget adds a floating launcher and a promotional panel to Hyvä storefronts. Configure the offer, optional linked image, call to action, and newsletter signup separately per store view.
+Promo Widget adds a floating launcher and a promotional panel to Magento storefronts using Luma or a compatible Hyvä theme. Configure the offer, optional linked image, call to action, and newsletter signup separately per store view.
 
 ## PHP 7.4 compatibility
 
@@ -10,16 +10,15 @@ The `feature/php-7.4-legacy` branch targets existing Magento Open Source and Ado
 | --- | --- |
 | PHP | 7.4.x |
 | Magento | 2.4.3, using 2.4.3-p2 as the reference |
-| Hyvä Theme Module | 1.2.3 or later in the 1.2 series |
-| Storefront | An existing Hyvä theme compatible with the installed Theme Module |
+| Storefront | Luma, or Hyvä with Theme Module 1.2.3 or later in the 1.2 series |
 
-The Magento 2.4.3-p2 source uses Framework 103.0.x, Config 101.2.x, Newsletter 100.4.x, and Store 101.1.x. Hyvä Theme Module 1.2.3 provides the reCAPTCHA methods used by the newsletter template. For PHP 8.1 and later, use `main` and check the platform requirements in its README.
+The Magento 2.4.3-p2 source uses Framework 103.0.x, Config 101.2.x, Newsletter 100.4.x, and Store 101.1.x. Luma uses Magento's newsletter reCAPTCHA. Hyvä is optional and uses its own reCAPTCHA view model when installed. For PHP 8.1 and later, use `main` and check the platform requirements in its README.
 
 [Magento 2.4.3-p2 source](https://github.com/magento/magento2/tree/2.4.3-p2) · [Hyvä 1.2.3 release notes](https://docs.hyva.io/hyva-themes/upgrading/upgrading-to-1-2-3.html)
 
 ## Install with Composer
 
-Run these commands from the Magento project root, with PHP 7.4 and the compatible Hyvä packages already installed. If the VCS repository is already configured, skip the first command.
+Run these commands from the Magento project root, with PHP 7.4. If the VCS repository is already configured, skip the first command.
 
 ```bash
 composer config repositories.promo-widget vcs https://github.com/mark-sakhatskyi/PromoWidget.git
@@ -50,14 +49,14 @@ In the Magento Admin, open **Stores → Configuration → General → Promo Widg
 - **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link. Use a 700 × 384 px image and keep the subject near the centre so it stays visible when cropped.
 - **Newsletter** controls whether to show the form and the copy next to it. The Magento newsletter feature also needs to be enabled in **Stores → Configuration → Customers → Newsletter**.
 
-The signup posts to Magento's native newsletter controller. Subscriber records, guest restrictions, confirmation emails and feedback after the redirect follow the store's Magento settings. The form uses the Hyvä newsletter reCAPTCHA integration when configured. The newsletter is rendered as a child block so a theme can override its template or supply a different integration later.
+The signup posts to Magento's native newsletter controller. Subscriber records, guest restrictions, confirmation emails and feedback after the redirect follow the store's Magento settings. The Luma template uses Magento form validation and renders the native newsletter reCAPTCHA inside the popup form. The Hyvä template uses Hyvä's reCAPTCHA integration. Both follow the store's newsletter reCAPTCHA configuration. The newsletter is rendered as a child block so a theme can override its template or supply a different integration later.
 
 The widget is disabled by default. Once enabled, it shows a manual launcher on the home page, CMS pages, category pages and product pages by default.
 
-The widget JavaScript loads on the Hyvä `init-external-scripts` event. Browsers can also load it on the first storefront interaction or launcher click when the theme does not dispatch that event. The auto-open delay starts after the widget script initializes.
+On Luma, the widget loads its JavaScript as soon as it renders, so automatic opening works without storefront interaction. On Hyvä, the widget JavaScript loads on the `init-external-scripts` event. Browsers can also load it on the first storefront interaction or launcher click when the theme does not dispatch that event. The auto-open delay starts after the widget script initializes.
 
 ## Verification
 
-PHP 7.4.33 parsed all 10 PHP files and templates. JavaScript syntax and XML parsing also passed. The dependency ranges and template APIs were checked against Magento 2.4.3-p2 and Hyvä Theme Module 1.2.3. A full Magento installation, DI compilation, and browser submission with reCAPTCHA still need to be verified on the target storefront.
+PHP 7.4.33 parsed the storefront templates, and the layout XML and JavaScript syntax checks passed. Magento 2.4.3-p2 is the reference platform. Verify DI compilation, static asset deployment and browser submission on the target storefront.
 
-On staging, enable the widget for a store view and check the launcher, offer image and link, and automatic opening. Submit the newsletter form and check the redirect, the Magento subscriber record, and reCAPTCHA if it is enabled for newsletter signup. If the page also has a footer signup form, check both forms.
+On Luma staging, enable the widget for a store view and check the launcher, offer image and link, and automatic opening. Submit the newsletter form and check the redirect, the Magento subscriber record, and reCAPTCHA if it is enabled for newsletter signup. If the page also has a footer signup form, check both forms.

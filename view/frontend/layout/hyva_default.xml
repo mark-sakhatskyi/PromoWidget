@@ -2,17 +2,13 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
-        <referenceContainer name="before.body.end">
-            <block class="MarkSakhatskyi\PromoWidget\Block\Widget"
-                   name="mark_sakhatskyi.promo_widget"
-                   template="MarkSakhatskyi_PromoWidget::widget.phtml"
-                   ifconfig="promo_widget/general/enabled">
-                <block class="Magento\Newsletter\Block\Subscribe"
-                       name="mark_sakhatskyi.promo_widget.newsletter"
-                       as="newsletter"
-                       template="MarkSakhatskyi_PromoWidget::newsletter.phtml"
-                       ifconfig="newsletter/general/active"/>
-            </block>
-        </referenceContainer>
+        <referenceBlock name="mark_sakhatskyi.promo_widget">
+            <arguments>
+                <argument name="defer_widget_script" xsi:type="boolean">true</argument>
+            </arguments>
+        </referenceBlock>
+        <referenceBlock name="mark_sakhatskyi.promo_widget.newsletter"
+                        template="MarkSakhatskyi_PromoWidget::newsletter.phtml"/>
+        <referenceBlock name="mark_sakhatskyi.promo_widget.newsletter.recaptcha" remove="true"/>
     </body>
 </page>

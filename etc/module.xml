@@ -5,7 +5,8 @@
         <sequence>
             <module name="Magento_Config"/>
             <module name="Magento_Newsletter"/>
-            <module name="Hyva_Theme"/>
+            <module name="Magento_ReCaptchaFrontendUi"/>
+            <module name="Magento_ReCaptchaNewsletter"/>
         </sequence>
     </module>
 </config>

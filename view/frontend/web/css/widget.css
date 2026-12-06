@@ -6,7 +6,7 @@
     z-index: 30;
     inset-inline-start: max(1rem, env(safe-area-inset-left));
     bottom: max(1rem, env(safe-area-inset-bottom));
-    width: min(24rem, calc(100% - 2rem));
+    width: min(384px, calc(100% - 2rem));
     font: inherit;
     color: #1a2434;
     pointer-events: none;
@@ -153,4 +153,9 @@
     background: #fff;
     color: #1a2434;
     font: inherit;
+}
+
+.promo-widget__form .field-recaptcha {
+    min-width: 0;
+    overflow: auto;
 }

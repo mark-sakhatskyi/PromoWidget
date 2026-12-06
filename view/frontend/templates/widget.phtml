@@ -29,6 +29,9 @@ if (!$hasOffer && $newsletter === '') {
 )) ?>">
 <div class="promo-widget"
      data-promo-widget
+     <?php if ($block->getData('defer_widget_script')): ?>
+     data-defer-widget-script
+     <?php endif; ?>
      data-widget-script="<?= $escaper->escapeUrl($block->getViewFileUrl('MarkSakhatskyi_PromoWidget::js/widget.js')) ?>"
      data-accent="<?= $escaper->escapeHtmlAttr($block->setting('general/accent')) ?>"
      data-button-color="<?= $escaper->escapeHtmlAttr($block->getButtonColor()) ?>"
@@ -137,6 +140,10 @@ if (!$hasOffer && $newsletter === '') {
     interactions.forEach(type => window.addEventListener(type, loadWidget, {once: true, passive: true}));
     launcher.addEventListener('click', openAfterLoad);
     widget.hidden = false;
+
+    if (!widget.hasAttribute('data-defer-widget-script')) {
+        loadWidget();
+    }
 })();
 JS;
 ?>

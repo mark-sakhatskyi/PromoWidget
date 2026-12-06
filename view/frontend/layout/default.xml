@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="before.body.end">
+            <block class="MarkSakhatskyi\PromoWidget\Block\Widget"
+                   name="mark_sakhatskyi.promo_widget"
+                   template="MarkSakhatskyi_PromoWidget::widget.phtml"
+                   ifconfig="promo_widget/general/enabled">
+                <block class="Magento\Newsletter\Block\Subscribe"
+                       name="mark_sakhatskyi.promo_widget.newsletter"
+                       as="newsletter"
+                       template="MarkSakhatskyi_PromoWidget::newsletter-luma.phtml"
+                       ifconfig="newsletter/general/active">
+                    <block class="Magento\ReCaptchaUi\Block\ReCaptcha"
+                           name="mark_sakhatskyi.promo_widget.newsletter.recaptcha"
+                           as="recaptcha"
+                           template="Magento_ReCaptchaFrontendUi::recaptcha.phtml"
+                           ifconfig="recaptcha_frontend/type_for/newsletter">
+                        <arguments>
+                            <argument name="recaptcha_for" xsi:type="string">newsletter</argument>
+                            <argument name="jsLayout" xsi:type="array">
+                                <item name="components" xsi:type="array">
+                                    <item name="recaptcha" xsi:type="array">
+                                        <item name="component" xsi:type="string">Magento_ReCaptchaFrontendUi/js/reCaptcha</item>
+                                    </item>
+                                </item>
+                            </argument>
+                        </arguments>
+                    </block>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

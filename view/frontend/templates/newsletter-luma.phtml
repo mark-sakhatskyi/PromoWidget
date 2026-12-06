@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Newsletter\Block\Subscribe;
+
+/** @var Subscribe $block */
+/** @var Escaper $escaper */
+?>
+<form id="promo-widget-newsletter" class="promo-widget__form"
+      action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>" method="post"
+      data-mage-init='{"validation":{"errorClass":"mage-error"}}'>
+    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+    <label for="promo-widget-email"><?= $escaper->escapeHtml(__('Email address')) ?></label>
+    <input id="promo-widget-email" name="email" type="email" autocomplete="email"
+           placeholder="<?= $escaper->escapeHtmlAttr(__('Enter your email address')) ?>"
+           data-mage-init='{"mage/trim-input":{}}'
+           data-validate='{ "required": true, "validate-email": true }' required>
+    <?= /* @noEscape */ $block->getChildHtml('recaptcha') ?>
+    <button class="promo-widget__action" type="submit"><?= $escaper->escapeHtml(__('Subscribe')) ?></button>
+</form>
