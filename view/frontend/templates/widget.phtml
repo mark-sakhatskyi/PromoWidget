@@ -107,18 +107,21 @@ if (!$hasOffer && $newsletter === '') {
     const interactions = ['touchstart', 'mouseover', 'wheel', 'scroll', 'keydown'];
     let scriptRequested = false;
 
+    if (widget.dataset.autoOpen === '1') {
+        widget.dataset.autoOpenStartedAt = String(performance.now());
+    }
+
     function loadWidget() {
         if (scriptRequested) {
             return;
         }
 
         scriptRequested = true;
-        window.removeEventListener('init-external-scripts', loadWidget);
-        interactions.forEach(type => window.removeEventListener(type, loadWidget));
-
         const script = document.createElement('script');
         script.src = widget.dataset.widgetScript;
         script.addEventListener('load', () => {
+            window.removeEventListener('init-external-scripts', loadWidget);
+            interactions.forEach(type => window.removeEventListener(type, loadWidget));
             launcher.removeEventListener('click', openAfterLoad);
         }, {once: true});
         script.addEventListener('error', () => {
@@ -133,10 +136,14 @@ if (!$hasOffer && $newsletter === '') {
         loadWidget();
     }
 
-    window.addEventListener('init-external-scripts', loadWidget, {once: true, passive: true});
-    interactions.forEach(type => window.addEventListener(type, loadWidget, {once: true, passive: true}));
+    window.addEventListener('init-external-scripts', loadWidget, {passive: true});
+    interactions.forEach(type => window.addEventListener(type, loadWidget, {passive: true}));
     launcher.addEventListener('click', openAfterLoad);
     widget.hidden = false;
+
+    if (widget.dataset.autoOpen === '1') {
+        loadWidget();
+    }
 })();
 JS;
 ?>
