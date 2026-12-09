@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="MarkSakhatskyi_PromoWidget::promo_widget"
+             title="Promo Widget"
+             translate="title"
+             module="MarkSakhatskyi_PromoWidget"
+             parent="Magento_Backend::marketing_communications"
+             sortOrder="60"
+             action="adminhtml/system_config/edit/section/promo_widget"
+             resource="MarkSakhatskyi_PromoWidget::config"/>
+    </menu>
+</config>
