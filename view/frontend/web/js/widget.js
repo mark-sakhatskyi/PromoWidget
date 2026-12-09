@@ -33,7 +33,8 @@
         const panel = widget.querySelector('[data-promo-panel]');
         const closeButton = panel.querySelector('[data-promo-close]');
         const repeatMinutes = Math.max(0, Number(widget.dataset.repeatMinutes) || 0);
-        const delay = Math.min(2147483647, Math.max(0, Number(widget.dataset.delay) || 0) * 1000);
+        const delaySeconds = widget.dataset.delay === '' ? 5 : Number(widget.dataset.delay);
+        const delay = Math.min(2147483647, Math.max(0, Number.isFinite(delaySeconds) ? delaySeconds : 5) * 1000);
         const storageKey = 'promo-widget:last-open:' + widget.dataset.storeId;
         let timer;
 
@@ -113,19 +114,21 @@
             delete widget.dataset.openOnInit;
             openPanel(true);
         } else if (widget.dataset.autoOpen === '1') {
+            const startedAt = Number(widget.dataset.autoOpenStartedAt ?? performance.now());
             timer = window.setTimeout(() => {
+                let lastOpened = 0;
                 try {
                     const storage = repeatMinutes === 0 ? window.sessionStorage : window.localStorage;
-                    const lastOpened = Number(storage.getItem(storageKey));
-                    const interval = repeatMinutes * millisecondsPerMinute;
-
-                    if (!lastOpened || (interval > 0 && Date.now() - lastOpened >= interval)) {
-                        openPanel(false);
-                    }
+                    lastOpened = Number(storage.getItem(storageKey));
                 } catch {
-                    // Without storage, honor the frequency setting by leaving automatic opening off.
+                    // The timer still works on this page if the browser blocks storage.
                 }
-            }, delay);
+
+                const interval = repeatMinutes * millisecondsPerMinute;
+                if (!lastOpened || (interval > 0 && Date.now() - lastOpened >= interval)) {
+                    openPanel(false);
+                }
+            }, Math.max(0, delay - (performance.now() - startedAt)));
         }
     });
 })();
