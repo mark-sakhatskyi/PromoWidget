@@ -8,7 +8,7 @@ In Magento Admin, go to **Marketing → Communications → Promo Widget**. The s
 
 | Section | What you can control |
 | --- | --- |
-| Display | Eligible page types, launcher label, header accent, button colour, automatic opening and repeat interval |
+| Display | Eligible page types, launcher label, accent, shared header and button colour, automatic opening and repeat interval |
 | Welcome and Offer | Popup heading, offer text, image and alt text, call to action and link |
 | Newsletter | Form visibility, heading and description, and signup provider |
 | Alternate Popup | A second offer with rules for login status, completed orders and newsletter subscription |

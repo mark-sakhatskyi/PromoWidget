@@ -66,7 +66,7 @@ In production mode, rebuild DI and deploy updated static assets as part of the n
 
 In the Magento Admin, open **Marketing → Communications → Promo Widget**. Select a store view if needed, then enable the widget.
 
-- **Display** controls page types, the launcher label, panel accent and button color. Enter the button color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
+- **Display** controls page types, the launcher label, panel accent and a shared header and button color. Enter the custom color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
 - **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link.
 - **Newsletter** controls whether to show the form and the copy next to it. The Magento newsletter feature also needs to be enabled in **Stores → Configuration → Customers → Newsletter**.
 
@@ -122,3 +122,11 @@ php tests/newsletter-providers.php
 ```
 
 The tests use in-memory HTTP responses and test credentials. They cover all ten external adapters and can run without a Magento installation. Validate real API credentials and end-to-end storefront signup separately on a Magento staging instance.
+
+## Widget tests
+
+Run the storefront regression tests with Node.js 18 or later:
+
+```bash
+node --test tests/widget.test.cjs
+```
