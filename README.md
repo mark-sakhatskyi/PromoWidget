@@ -47,7 +47,7 @@ In production mode, rebuild DI and deploy updated static assets as part of the n
 
 In the Magento Admin, open **Marketing → Communications → Promo Widget**. Select a store view if needed, then enable the widget.
 
-- **Display** controls page types, the launcher label, panel accent and button color. Enter the button color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
+- **Display** controls page types, the launcher label, panel accent and a shared header and button color. Enter the custom color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
 - **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link. Use a 700 × 384 px image and keep the subject near the centre so it stays visible when cropped.
 - **Newsletter** controls whether to show the form and the copy next to it. The Magento newsletter feature also needs to be enabled in **Stores → Configuration → Customers → Newsletter**.
 
@@ -62,3 +62,11 @@ When **Open Automatically** is enabled, the delay starts as the widget renders. 
 PHP 7.4.33 parsed the storefront templates, and the layout XML and JavaScript syntax checks passed. Magento 2.4.3-p2 is the reference platform. Verify DI compilation, static asset deployment and browser submission on the target storefront.
 
 On Luma staging, enable the widget for a store view and check the launcher, offer image and link, and automatic opening. Submit the newsletter form and check the redirect, the Magento subscriber record, and reCAPTCHA if it is enabled for newsletter signup. If the page also has a footer signup form, check both forms.
+
+## Widget tests
+
+Run the storefront regression tests with Node.js 18 or later:
+
+```bash
+node --test tests/widget.test.cjs
+```
