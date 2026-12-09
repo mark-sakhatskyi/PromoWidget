@@ -50,10 +50,10 @@
                     <source_model>MarkSakhatskyi\PromoWidget\Model\Config\Source\Accent</source_model>
                 </field>
                 <field id="button_color" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Button Color</label>
+                    <label>Header and Button Color</label>
                     <frontend_model>MarkSakhatskyi\PromoWidget\Block\Adminhtml\System\Config\Placeholder</frontend_model>
                     <attribute type="placeholder">#214E3D</attribute>
-                    <comment>Enter a six-digit hex color. The panel header keeps its current color.</comment>
+                    <comment>Enter a six-digit hex color. Applies to the panel header and buttons. Leave empty to use the accent color.</comment>
                     <backend_model>MarkSakhatskyi\PromoWidget\Model\Config\Backend\ButtonColor</backend_model>
                 </field>
             </group>

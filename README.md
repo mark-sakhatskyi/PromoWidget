@@ -47,7 +47,7 @@ In production mode, rebuild DI and deploy updated static assets as part of the n
 
 In the Magento Admin, open **Marketing → Communications → Promo Widget**. Select a store view if needed, then enable the widget.
 
-- **Display** controls page types, the launcher label, panel accent and button color. Enter the button color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
+- **Display** controls page types, the launcher label, panel accent and a shared header and button color. Enter the custom color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
 - **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link.
 - **Newsletter** controls whether to show the form and the copy next to it. The Magento newsletter feature also needs to be enabled in **Stores → Configuration → Customers → Newsletter**.
 
@@ -62,3 +62,11 @@ The API key is encrypted in Magento configuration and only used on the server. T
 The widget is disabled by default. Once enabled, it shows a manual launcher on the home page, CMS pages, category pages and product pages by default.
 
 When **Open Automatically** is enabled, the delay starts as the widget renders. The default is 5 seconds. A recent opening can suppress the next automatic opening according to the repeat interval.
+
+## Widget tests
+
+Run the storefront regression tests with Node.js 18 or later:
+
+```bash
+node --test tests/widget.test.cjs
+```
