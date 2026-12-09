@@ -41,9 +41,11 @@ bin/magento cache:clean
 
 In production mode, rebuild DI and deploy updated static assets as part of the normal deployment.
 
+[Promo Widget presentation](docs/promo-widget.md)
+
 ## Configure
 
-In the Magento Admin, open **Stores → Configuration → General → Promo Widget**. Select a store view if needed, then enable the widget.
+In the Magento Admin, open **Marketing → Communications → Promo Widget**. Select a store view if needed, then enable the widget.
 
 - **Display** controls page types, the launcher label, panel accent and button color. Enter the button color as `#RRGGBB`. Set an automatic opening delay and a repeat interval in minutes. New installations default to 15 minutes between automatic opens. Enter zero for once per tab session. Existing saved day intervals are honored until a minute interval is set.
 - **Welcome and Offer** controls the panel heading, bestsellers card, image and text below it. Set the call-to-action URL to a product or a bestsellers category. The image and button both use this link. Use a 700 × 384 px image and keep the subject near the centre so it stays visible when cropped.
@@ -53,7 +55,7 @@ The signup posts to Magento's native newsletter controller. Subscriber records, 
 
 The widget is disabled by default. Once enabled, it shows a manual launcher on the home page, CMS pages, category pages and product pages by default.
 
-On Luma, the widget loads its JavaScript as soon as it renders, so automatic opening works without storefront interaction. On Hyvä, the widget JavaScript loads on the `init-external-scripts` event. Browsers can also load it on the first storefront interaction or launcher click when the theme does not dispatch that event. The auto-open delay starts after the widget script initializes.
+When **Open Automatically** is enabled, the delay starts as the widget renders. The default is 5 seconds. A recent opening can suppress the next automatic opening according to the repeat interval.
 
 ## Verification
 
